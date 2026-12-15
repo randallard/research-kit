@@ -4,13 +4,14 @@ _Last updated: 2026-12-15_
 
 ## Status / next
 
-**Status:** scaffolded. The repo was created from `cr-ci-cd-rust-typescript-template`, and the
+**Status:** scaffolded and committed (`f48485b`). Marked as a GitHub template repo. CI is
+green. There's no home copy yet: `gr create` couldn't reach the home server.  The repo was created from `cr-ci-cd-rust-typescript-template`, and the
 new-project interview ran on 2026-12-15. Its answers are ADRs 0001–0010. Nothing is built: no
 skill, rules, scripts, site skeleton or Python CI. The repo is private on GitHub until there is
 something worth showing.
 
-**Next:** step 2 of the worklist, writing the research rules as ADRs plus a `RULES.md` that the
-skill loads. Ryan reviews before anything is committed.
+**Next:** step 3, the search scripts and the Python CI job. ADR-0019 (where the walkthrough
+lives) is Proposed, waiting on Ryan.
 
 ## Architecture
 
@@ -61,7 +62,7 @@ Nothing is verified yet. Planned invariants for the pure core (ADR-0002):
 The plan comes from `work/kiss-ai` (journal 2026-12-15).
 
 1. ~~Stand up research-kit from the template~~. Done 2026-12-15.
-2. **The research rules:** founding ADRs, plus `RULES.md`.
+2. **The research rules:** founding ADRs, plus `RULES.md`. Done 2026-12-15 (ADRs 0015–0018, Accepted).
    - one shared core, plus a tier list for each kind (evidence, build; ADR-0012);
    - the untrusted-content rules (ADR-0014).
 3. **The search scripts:**
@@ -91,7 +92,9 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
    - "an automated drone to survey my property" (build).
 
    The order is not decided.
-8. **The ties:** cycle-in reads `research.json`, and cycle-in-site posts link both ways.
+8. **The walkthrough**, in research-kit's docs. cycle-in gets a thin "Research this effort" quick
+   start that links to it (ADR-0019, Proposed).
+9. **The ties:** cycle-in reads `research.json`, and cycle-in-site posts link both ways.
 
 ## Open questions
 
@@ -106,3 +109,5 @@ _History accretes below, oldest first. See [`journal/`](journal/README.md) for t
 
 - 2026-12-15: created from the template. The new-project interview's answers are ADRs 0001–0010.
 - 2026-12-15 (later): ADRs 0011–0014 added, and ADR-0004 gained the Pages limits. See the journal's `-2` entry.
+- 2026-12-15: scaffolding committed (`f48485b`), template flag on. Research rules drafted: `RULES.md` and ADRs 0015–0018 (Proposed).
+- 2026-12-15: rules accepted. ADR-0019 proposed: the walkthrough lives here, and cycle-in links to it.

@@ -105,6 +105,11 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [0012](0012-two-kinds-of-research-effort-evidence-and-build-each-with-its-own-source-standards.md) | Two kinds of research effort, evidence and build, each with its own source standards | Accepted |
 | [0013](0013-defining-the-effort-and-researching-it-revise-each-other.md) | Defining the effort and researching it revise each other | Accepted |
 | [0014](0014-fetched-content-is-untrusted-data-and-every-effort-is-secured-end-to-end.md) | Fetched content is untrusted data, and every effort is secured end to end | Accepted |
+| [0015](0015-nothing-lands-in-a-research-site-without-the-persons-agreement.md) | Nothing lands in a research site without the person's agreement | Accepted |
+| [0016](0016-sources-are-summarised-in-our-own-words-and-linked-never-reproduced.md) | Sources are summarised in our own words and linked, never reproduced | Accepted |
+| [0017](0017-uncertainty-is-stated-plainly.md) | Uncertainty is stated plainly: weak, mixed and missing evidence are findings | Accepted |
+| [0018](0018-each-source-records-who-paid-for-it-and-any-conflicts.md) | Each source records who paid for it and any declared conflicts | Accepted |
+| [0019](0019-the-walkthrough-lives-in-research-kit-and-cycle-in-links-to-it.md) | The walkthrough lives in research-kit, and cycle-in's quick start links to it | Proposed |
 
 ### Inherited standards (from the template; don't edit here)
 
