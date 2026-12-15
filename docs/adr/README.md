@@ -1,6 +1,6 @@
 # Architecture Decision Records (ADRs)
 
-Significant decisions for **<PROJECT>**, one file per decision, with the context and
+Significant decisions for **research-kit**, one file per decision, with the context and
 consequences — so the *why* survives, not just the *what*.
 
 The recognized practice is the **ADR** (Michael Nygard, 2011), commonly written with the
@@ -91,6 +91,20 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | ADR | Title | Status |
 |-----|-------|--------|
 | [0000](0000-record-architecture-decisions.md) | Record architecture decisions (use ADRs) | Accepted |
+| [0001](0001-the-search-scripts-are-python-run-with-uv.md) | The search scripts are Python, run with uv | Accepted |
+| [0002](0002-provable-lite-in-python-pure-core-hypothesis-strict-types.md) | Rigor tier: provable-lite, in its Python form | Accepted |
+| [0003](0003-python-dependencies-wait-one-day-and-are-locked.md) | Python dependencies are locked, and new versions wait one day | Accepted |
+| [0004](0004-research-is-files-in-git-and-sites-are-static-mkdocs-on-github-pages.md) | Research is files in git, and each site is static MkDocs Material on GitHub Pages | Accepted |
+| [0005](0005-each-research-effort-is-its-own-repo-made-from-research-kit-as-a-template.md) | Each research effort is its own repo, made from research-kit as a GitHub template | Accepted |
+| [0006](0006-code-is-mit-or-apache-and-research-content-is-cc-by-4.md) | Code is MIT OR Apache-2.0, and research content is CC BY 4.0 | Accepted |
+| [0007](0007-built-research-pages-get-an-axe-accessibility-check-in-ci.md) | Built research pages get an axe accessibility check in CI | Accepted |
+| [0008](0008-no-wasm-core.md) | No Rust/WASM core | Accepted |
+| [0009](0009-no-http-api-of-our-own-third-party-scholarly-apis-are-consumed-only.md) | No HTTP API of our own; third-party scholarly APIs are consumed only | Accepted |
+| [0010](0010-the-contact-email-for-scholarly-apis-is-a-local-uncommitted-setting.md) | The contact email for scholarly APIs is a local, uncommitted setting | Accepted |
+| [0011](0011-the-published-site-is-held-to-the-highest-bar-and-the-build-proves-its-invariants.md) | The published site is held to the highest bar, and the build checks its invariants | Accepted |
+| [0012](0012-two-kinds-of-research-effort-evidence-and-build-each-with-its-own-source-standards.md) | Two kinds of research effort, evidence and build, each with its own source standards | Accepted |
+| [0013](0013-defining-the-effort-and-researching-it-revise-each-other.md) | Defining the effort and researching it revise each other | Accepted |
+| [0014](0014-fetched-content-is-untrusted-data-and-every-effort-is-secured-end-to-end.md) | Fetched content is untrusted data, and every effort is secured end to end | Accepted |
 
 ### Inherited standards (from the template; don't edit here)
 

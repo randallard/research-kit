@@ -1,41 +1,108 @@
 # Progress & Status
 
-_Last updated: <YYYY-MM-DD>_
-
-> Replace this file's contents when you scaffold a real project — keep the shape.
+_Last updated: 2026-12-15_
 
 ## Status / next
 
-**Status:** <where things actually stand — what works, what's a stub. Be concrete; "scaffolded"
-and "working, still evolving" mean different things to a reader six months out.>
+**Status:** scaffolded. The repo was created from `cr-ci-cd-rust-typescript-template`, and the
+new-project interview ran on 2026-12-15. Its answers are ADRs 0001–0010. Nothing is built: no
+skill, rules, scripts, site skeleton or Python CI. The repo is private on GitHub until there is
+something worth showing.
 
-**Next:** <the single most immediate action, specific enough to start on without re-deriving
-context.>
+**Next:** step 2 of the worklist, writing the research rules as ADRs plus a `RULES.md` that the
+skill loads. Ryan reviews before anything is committed.
 
 ## Architecture
 
-<One paragraph, plus links to the ADRs that decided it. Don't restate the ADRs — point at
-them.>
+research-kit is a GitHub template repository. Each research effort is its own `research-<topic>`
+repo made from it ([ADR-0005](adr/0005-each-research-effort-is-its-own-repo-made-from-research-kit-as-a-template.md)).
+A repo holds:
+- the research-partner skill;
+- the rules;
+- Python search scripts run with uv
+  ([ADR-0001](adr/0001-the-search-scripts-are-python-run-with-uv.md));
+- a static MkDocs Material site on GitHub Pages
+  ([ADR-0004](adr/0004-research-is-files-in-git-and-sites-are-static-mkdocs-on-github-pages.md)).
 
-- Rigor tier: <provable-lite / provable / provable+>: [ADR-0001](adr/)
-- Storage: <browser + export/import / backend + DB> — [ADR-0002](adr/)
+- **Rigor tier:** provable-lite, in its Python form
+  ([ADR-0002](adr/0002-provable-lite-in-python-pure-core-hypothesis-strict-types.md)).
+- **Storage:** files in git. Pull requests are the write path (ADR-0004).
+- **Supply chain:** locked, with a one-day cooldown
+  ([ADR-0003](adr/0003-python-dependencies-wait-one-day-and-are-locked.md)).
+- **Licences:** code MIT OR Apache-2.0, prose CC BY 4.0
+  ([ADR-0006](adr/0006-code-is-mit-or-apache-and-research-content-is-cc-by-4.md)).
+- **Accessibility:** axe on the built pages
+  ([ADR-0007](adr/0007-built-research-pages-get-an-axe-accessibility-check-in-ci.md)).
+- **No WASM core** (ADR-0008), and no API of our own (ADR-0009).
+- **The contact email** is local and uncommitted (ADR-0010).
+- **Reliability is enforced on the published site.** The build checks its invariants: citations
+  resolve, source pages are complete, DOIs are live, and retractions are shown
+  ([ADR-0011](adr/0011-the-published-site-is-held-to-the-highest-bar-and-the-build-proves-its-invariants.md)).
+  It also explains why Python at provable-lite stands where TypeScript does.
+- **Two kinds of effort, evidence and build,** each with its own source tiers. Build efforts add
+  a sector page, implementation decisions and a security page
+  ([ADR-0012](adr/0012-two-kinds-of-research-effort-evidence-and-build-each-with-its-own-source-standards.md)).
+- **The definition and the research revise each other.** Each change to the definition cites
+  its cause, and anything that depended on it is marked "to re-check"
+  ([ADR-0013](adr/0013-defining-the-effort-and-researching-it-revise-each-other.md)).
+- **Fetched content is untrusted data:** every citation is verified to exist, contributions run
+  no workflows with secrets, and build efforts get a security page
+  ([ADR-0014](adr/0014-fetched-content-is-untrusted-data-and-every-effort-is-secured-end-to-end.md)).
 
 ## Provability
 
-<What's actually verified, and what isn't. Name the invariants the property tests assert —
-this is the section that tells a reader whether "provable" is real here or aspirational.>
+Nothing is verified yet. Planned invariants for the pure core (ADR-0002):
+- merging results never loses a DOI;
+- de-duplication is idempotent;
+- a retraction flag from any source survives the merge.
 
 ## Worklist
 
-<Ordered. Keep it honest about what's deferred and why — a deferral with a reason is
-information; a silently dropped item is a bug in the docs.>
+The plan comes from `work/kiss-ai` (journal 2026-12-15).
+
+1. ~~Stand up research-kit from the template~~. Done 2026-12-15.
+2. **The research rules:** founding ADRs, plus `RULES.md`.
+   - one shared core, plus a tier list for each kind (evidence, build; ADR-0012);
+   - the untrusted-content rules (ADR-0014).
+3. **The search scripts:**
+   - a pure core and HTTP clients, tested on recorded responses;
+   - commands: `search`, `paper`, and a manual PEDro lookup;
+   - the Python CI job: ruff, pyright, pytest, the site build, axe.
+4. **The site skeleton:**
+   - an index that summarises everything;
+   - glossary tooltips;
+   - `sources/`, `decisions/` and `ahead.md` (looking ahead, and what it's used for);
+   - `research.json`;
+   - `last_reviewed`;
+   - `extra.related`.
+5. **The `research-partner` skill:**
+   - the three ways in;
+   - the loop;
+   - the interview rule;
+   - a ledger per topic, so sessions can resume.
+6. **Review:**
+   - a scheduled Action opens an issue after six months;
+   - an optional banner shows the last review date, with links to the tools, the training and
+     the PR process;
+   - `CONTRIBUTING.md` and a PR template.
+7. **The first project, by the skill.** The candidates:
+   - "a way to do good research and compile it in a public, useful, easy-to-read website";
+   - "more physically flexible" (evidence);
+   - "an automated drone to survey my property" (build).
+
+   The order is not decided.
+8. **The ties:** cycle-in reads `research.json`, and cycle-in-site posts link both ways.
 
 ## Open questions
 
-<Deliberately unresolved things. This section earns its place: it stops the same question
-being re-litigated, and it's the first place the monthly stance review looks.>
+- Whether uv's `exclude-newer` takes a relative duration (ADR-0003).
+- Whether OpenAlex now asks for an API key rather than an email (ADR-0010).
+- When to make the repo public: after the first project, or once the skeleton works.
+- The shape of `research.json`, worked out with cycle-in.
 
 ---
 
-_History accretes below, oldest first. See [`journal/`](journal/README.md) for the narrative
-and [`reviews/`](reviews/README.md) for stance reviews._
+_History accretes below, oldest first. See [`journal/`](journal/README.md) for the narrative._
+
+- 2026-12-15: created from the template. The new-project interview's answers are ADRs 0001–0010.
+- 2026-12-15 (later): ADRs 0011–0014 added, and ADR-0004 gained the Pages limits. See the journal's `-2` entry.
