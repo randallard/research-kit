@@ -109,7 +109,7 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [0016](0016-sources-are-summarised-in-our-own-words-and-linked-never-reproduced.md) | Sources are summarised in our own words and linked, never reproduced | Accepted |
 | [0017](0017-uncertainty-is-stated-plainly.md) | Uncertainty is stated plainly: weak, mixed and missing evidence are findings | Accepted |
 | [0018](0018-each-source-records-who-paid-for-it-and-any-conflicts.md) | Each source records who paid for it and any declared conflicts | Accepted |
-| [0019](0019-the-walkthrough-lives-in-research-kit-and-cycle-in-links-to-it.md) | The walkthrough lives in research-kit, and cycle-in's quick start links to it | Proposed |
+| [0019](0019-the-walkthrough-lives-in-research-kit-and-cycle-in-links-to-it.md) | The walkthrough lives in research-kit, and cycle-in's quick start links to it | Accepted |
 
 ### Inherited standards (from the template; don't edit here)
 

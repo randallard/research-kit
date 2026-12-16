@@ -33,3 +33,9 @@ coverage/
 # Python bytecode (docs-hygiene.py run locally)
 __pycache__/
 *.pyc
+
+# Python (uv)
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/

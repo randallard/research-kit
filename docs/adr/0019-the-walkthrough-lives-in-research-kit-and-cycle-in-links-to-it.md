@@ -1,5 +1,5 @@
 # ADR-0019: The walkthrough lives in research-kit, and cycle-in's quick start links to it
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-15
 - Deciders: Ryan Khetlyr (with Claude)
 

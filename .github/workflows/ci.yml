@@ -31,6 +31,7 @@ jobs:
     outputs:
       rust: ${{ steps.d.outputs.rust }}
       ts: ${{ steps.d.outputs.ts }}
+      python: ${{ steps.d.outputs.python }}
       api: ${{ steps.d.outputs.api }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -39,15 +40,17 @@ jobs:
       - id: d
         run: |
           set -euo pipefail
-          rust=false; ts=false; api=false
+          rust=false; ts=false; python=false; api=false
           [ -f Cargo.toml ] && rust=true
           [ -f package.json ] && ts=true
+          [ -f pyproject.toml ] && python=true # research-kit, ADR-0001
           # ADR-1019: an OpenAPI document at the top level or directly in openapi/.
           { [ -f openapi.yaml ] || compgen -G 'openapi/*.yaml' >/dev/null; } && api=true
           echo "rust=$rust" >> "$GITHUB_OUTPUT"
           echo "ts=$ts" >> "$GITHUB_OUTPUT"
+          echo "python=$python" >> "$GITHUB_OUTPUT"
           echo "api=$api" >> "$GITHUB_OUTPUT"
-          echo "rust=$rust ts=$ts api=$api"
+          echo "rust=$rust ts=$ts python=$python api=$api"
 
   # ── Rust ────────────────────────────────────────────────────────────────────
   rust-gates:
@@ -170,6 +173,32 @@ jobs:
           --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;CC0-1.0;Python-2.0;PSF-2.0;BlueOak-1.0.0;MPL-2.0;CC-BY-3.0"
           --excludePrivatePackages
 
+  # ── Python (research-kit: ADR-0001, ADR-0002, ADR-0003) ─────────────────────
+  # provable-lite in Python: ruff, basedpyright strict, pytest with Hypothesis. Installs are
+  # locked (`uv sync --locked`); uv.lock records the one-day cooldown (exclude-newer-span P1D).
+  python-gates:
+    name: python fast gates
+    needs: detect
+    if: needs.detect.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # ADR-1005
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12" # bump with the local uv; uv.lock revision 5 needs a recent uv
+      - run: uv sync --locked
+      - name: lint
+        run: uv run ruff check --output-format github src tests
+      - name: format
+        run: uv run ruff format --check src tests
+      - name: types (strict)
+        run: uv run basedpyright
+      - name: test (examples, properties, recorded responses; never the live APIs)
+        run: uv run pytest
+
   # ── HTTP APIs ───────────────────────────────────────────────────────────────
   # ADR-1019: every OpenAPI document is linted against the api-standards ruleset, vendored at a
   # pinned tag by scripts/vendor-api-standards.sh. The copy is checked against its lock before
@@ -244,7 +273,7 @@ jobs:
     # Only when there's a dependency manifest to scan. Without this the template
     # repo itself — which has no Cargo.toml or package.json — goes red on a scan
     # of nothing, and a template whose own CI is failing teaches the wrong thing.
-    if: needs.detect.outputs.rust == 'true' || needs.detect.outputs.ts == 'true'
+    if: needs.detect.outputs.rust == 'true' || needs.detect.outputs.ts == 'true' || needs.detect.outputs.python == 'true'
     permissions:
       contents: read
       security-events: write

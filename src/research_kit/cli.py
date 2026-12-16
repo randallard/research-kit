@@ -1,0 +1,172 @@
+"""`research-kit`: search the indexes, check one paper, and look up a PEDro score.
+
+Each index that fails is skipped with a message, and the rest still answer (ADR-0010).
+"""
+
+import argparse
+import json
+import sys
+from collections.abc import Callable, Sequence
+from datetime import date
+from typing import TextIO
+
+from research_kit.clients import Crossref, OpenAlex, PubMed
+from research_kit.config import Settings, load_settings
+from research_kit.core.merge import combine, dedupe, rank
+from research_kit.core.model import Record
+from research_kit.core.report import detail_lines, summary_lines, to_dict
+from research_kit.core.text import normalize_doi
+from research_kit.http import HttpError, Transport, UrllibTransport
+
+PEDRO_URL = "https://pedro.org.au/"
+
+
+def _parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="research-kit", description=__doc__)
+    sub = p.add_subparsers(dest="command", required=True)
+
+    s = sub.add_parser("search", help="search OpenAlex and PubMed, merged and ranked")
+    s.add_argument("query")
+    s.add_argument("--limit", type=int, default=10, help="results per index (default 10)")
+    s.add_argument("--from-year", type=int, default=None)
+    s.add_argument("--json", action="store_true", help="print JSON instead of text")
+
+    d = sub.add_parser("paper", help="verify one DOI and gather what the indexes say about it")
+    d.add_argument("doi")
+    d.add_argument("--json", action="store_true")
+
+    e = sub.add_parser("pedro", help="how to look up a trial's PEDro score (there is no API)")
+    e.add_argument("title", nargs="?", default=None)
+    return p
+
+
+def _try(name: str, call: Callable[[], list[Record]], err: TextIO) -> list[Record]:
+    try:
+        return call()
+    except HttpError as e:
+        print(f"skipped {name}: {e}", file=err)
+        return []
+
+
+def search(
+    args: argparse.Namespace, transport: Transport, settings: Settings, out: TextIO, err: TextIO
+) -> int:
+    query: str = args.query
+    limit: int = max(1, min(int(args.limit), 50))
+    from_year: int | None = args.from_year
+    if settings.openalex_api_key is None:
+        print(
+            "note: no OPENALEX_API_KEY, so OpenAlex shares a small daily budget (see .env.example)",
+            file=err,
+        )
+    found = _try(
+        "OpenAlex", lambda: OpenAlex(transport, settings).search(query, limit, from_year), err
+    )
+    found += _try(
+        "PubMed", lambda: PubMed(transport, settings).search(query, limit, from_year), err
+    )
+    results = rank(dedupe(found))
+    if args.json:
+        json.dump(
+            {
+                "query": query,
+                "checked": date.today().isoformat(),
+                "results": [to_dict(r) for r in results],
+            },
+            out,
+            indent=2,
+        )
+        out.write("\n")
+    else:
+        if not results:
+            print("no results", file=out)
+        for i, r in enumerate(results, 1):
+            print("\n".join(summary_lines(i, r)), file=out)
+        print(
+            "\nDesigns are the indexes' tags, not grades. "
+            "Check each one with `research-kit paper <doi>`.",
+            file=out,
+        )
+    return 0
+
+
+def paper(
+    args: argparse.Namespace, transport: Transport, settings: Settings, out: TextIO, err: TextIO
+) -> int:
+    doi = normalize_doi(str(args.doi))
+    if doi is None:
+        print(f"not a DOI: {args.doi!r}", file=err)
+        return 2
+    verified: Record | None = None
+    try:
+        verified = Crossref(transport, settings).work(doi)
+    except HttpError as e:
+        if e.status != 404:
+            print(f"could not reach Crossref ({e}); existence not checked", file=err)
+            return 1
+    others: list[Record] = []
+    try:
+        found = OpenAlex(transport, settings).work(doi)
+        others = [found] if found else []
+    except HttpError as e:
+        if e.status != 404:  # a 404 only means OpenAlex doesn't index this DOI
+            print(f"skipped OpenAlex: {e}", file=err)
+    records = [r for r in [verified, *others] if r]
+    if not records:
+        print(
+            f"{doi}: no index has a record of this DOI. It is not usable as a source (ADR-0014).",
+            file=err,
+        )
+        return 1
+    merged = records[0]
+    for r in records[1:]:
+        merged = combine(merged, r)
+    if args.json:
+        json.dump(
+            {
+                **to_dict(merged),
+                "verified": verified is not None,
+                "checked": date.today().isoformat(),
+            },
+            out,
+            indent=2,
+        )
+        out.write("\n")
+    else:
+        print("\n".join(detail_lines(merged, verified is not None)), file=out)
+        print(f"  checked:     {date.today().isoformat()}", file=out)
+    return 0 if verified is not None else 1
+
+
+def pedro(args: argparse.Namespace, out: TextIO) -> int:
+    title: str | None = args.title
+    lines = [
+        "PEDro rates physiotherapy trials 0-10 on internal validity and reporting. It has no API.",
+        f"1. Open {PEDRO_URL} and search for the trial{f': {title}' if title else ''}.",
+        "2. Record the total score and the date you checked it on the source page.",
+        "   6-10 is commonly read as good to excellent, 4-5 fair, under 4 poor. It rates how the",
+        "   trial was run and reported, not whether the treatment works.",
+    ]
+    print("\n".join(lines), file=out)
+    return 0
+
+
+def main(
+    argv: Sequence[str] | None = None,
+    transport: Transport | None = None,
+    settings: Settings | None = None,
+    out: TextIO = sys.stdout,
+    err: TextIO = sys.stderr,
+) -> int:
+    args = _parser().parse_args(argv)
+    if args.command == "pedro":
+        return pedro(args, out)
+    settings = settings or load_settings()
+    transport = transport or UrllibTransport(contact_email=settings.contact_email)
+    if args.command == "search":
+        return search(args, transport, settings, out, err)
+    return paper(args, transport, settings, out, err)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

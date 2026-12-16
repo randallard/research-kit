@@ -10,8 +10,14 @@ new-project interview ran on 2026-12-15. Its answers are ADRs 0001–0010. Nothi
 skill, rules, scripts, site skeleton or Python CI. The repo is private on GitHub until there is
 something worth showing.
 
-**Next:** step 3, the search scripts and the Python CI job. ADR-0019 (where the walkthrough
-lives) is Proposed, waiting on Ryan.
+**Step 3 is done:** reviewed by Ryan and committed. It holds the
+search scripts (`search`, `paper`, `pedro`) and the `python fast gates` CI job: 31 tests
+(Hypothesis properties, recorded responses), with ruff and basedpyright strict clean. See
+journal `2026-12-15-3`.
+
+**Next:** comes
+step 4, the site skeleton, which brings the site build, the content checks (ADR-0011) and axe
+into CI. ADR-0019 (where the walkthrough lives) is Accepted.
 
 ## Architecture
 
@@ -52,10 +58,18 @@ A repo holds:
 
 ## Provability
 
-Nothing is verified yet. Planned invariants for the pure core (ADR-0002):
-- merging results never loses a DOI;
+Property-tested in `tests/test_merge_properties.py` and `tests/test_text.py` (Hypothesis):
+- merging results never loses a DOI, and each DOI ends up in exactly one record;
 - de-duplication is idempotent;
-- a retraction flag from any source survives the merge.
+- a retraction flag from any source survives the merge;
+- the result doesn't depend on the order the indexes answered in (`combine` is commutative and
+  associative);
+- ranking keeps every record and puts retracted ones last;
+- cleaned text has no control characters, and cleaning is idempotent;
+- DOI normalisation is idempotent;
+- the parsers never crash on arbitrary JSON.
+
+Not yet checked: the site's invariants (ADR-0011). They come with step 4.
 
 ## Worklist
 
@@ -65,7 +79,8 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
 2. **The research rules:** founding ADRs, plus `RULES.md`. Done 2026-12-15 (ADRs 0015–0018, Accepted).
    - one shared core, plus a tier list for each kind (evidence, build; ADR-0012);
    - the untrusted-content rules (ADR-0014).
-3. **The search scripts:**
+3. ~~**The search scripts**~~. Done 2026-12-15. Semantic Scholar is deferred
+   until there's a key (it rate-limits unauthenticated calls).
    - a pure core and HTTP clients, tested on recorded responses;
    - commands: `search`, `paper`, and a manual PEDro lookup;
    - the Python CI job: ruff, pyright, pytest, the site build, axe.
@@ -93,13 +108,14 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
 
    The order is not decided.
 8. **The walkthrough**, in research-kit's docs. cycle-in gets a thin "Research this effort" quick
-   start that links to it (ADR-0019, Proposed).
+   start that links to it (ADR-0019, Accepted).
 9. **The ties:** cycle-in reads `research.json`, and cycle-in-site posts link both ways.
 
 ## Open questions
 
-- Whether uv's `exclude-newer` takes a relative duration (ADR-0003).
-- Whether OpenAlex now asks for an API key rather than an email (ADR-0010).
+- ~~Whether uv's `exclude-newer` takes a relative duration~~. It does: `"1 day"`, recorded as
+  `P1D` in the lock.
+- ~~Whether OpenAlex asks for an API key~~. It has since 2026-02-13: `OPENALEX_API_KEY`, local.
 - When to make the repo public: after the first project, or once the skeleton works.
 - The shape of `research.json`, worked out with cycle-in.
 
@@ -111,3 +127,5 @@ _History accretes below, oldest first. See [`journal/`](journal/README.md) for t
 - 2026-12-15 (later): ADRs 0011–0014 added, and ADR-0004 gained the Pages limits. See the journal's `-2` entry.
 - 2026-12-15: scaffolding committed (`f48485b`), template flag on. Research rules drafted: `RULES.md` and ADRs 0015–0018 (Proposed).
 - 2026-12-15: rules accepted. ADR-0019 proposed: the walkthrough lives here, and cycle-in links to it.
+- 2026-12-15: step 3 written (search scripts and the Python CI job), awaiting Ryan's review. Both open API questions are answered. See journal `-3`.
+- 2026-12-15: step 3 reviewed and committed. ADR-0019 accepted.

@@ -3,9 +3,9 @@
 Tools for doing research well and publishing it as a public website that is useful and easy to
 read. Each research effort gets its own site.
 
-> **Status: scaffolding.** The architecture is decided ([`docs/adr/`](docs/adr/README.md)). The
-> skill, rules, scripts and site skeleton are not built yet. See
-> [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> **Status: early.** The architecture is decided ([`docs/adr/`](docs/adr/README.md)), the rules
+> are written ([`RULES.md`](RULES.md)), and the search scripts work. The skill and the site
+> skeleton are not built yet. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## What it will hold
 
@@ -32,8 +32,8 @@ read. Each research effort gets its own site.
 - **The research rules.** Peer-reviewed evidence first, and every claim shows its evidence:
   study design, certainty, retraction status. Articles and videos are claims to check, not
   evidence. Sources are summarised and linked, never copied.
-- **Search scripts** (Python, run with `uv`). They query OpenAlex, Semantic Scholar, PubMed,
-  Crossref and Unpaywall for papers, retractions and open-access copies.
+- **Search scripts** (Python, run with `uv`). They query OpenAlex, PubMed and Crossref for
+  papers, study designs, retractions and open-access copies. Semantic Scholar is planned.
 - **A site skeleton** (MkDocs Material) with:
   - an index that summarises everything;
   - glossary hover tooltips;
@@ -54,6 +54,30 @@ gh repo create research-<topic> --template randallard/research-kit
 
 Set your contact email for the scholarly APIs locally, never in the repo. See
 [`.env.example`](.env.example) and [ADR-0010](docs/adr/0010-the-contact-email-for-scholarly-apis-is-a-local-uncommitted-setting.md).
+
+## The search scripts
+
+```bash
+uv run research-kit search "static stretching hamstring flexibility" --limit 10
+uv run research-kit paper 10.1136/bjsports-2018-099878     # verify one DOI, gather what's known
+uv run research-kit pedro "trial title"                    # PEDro has no API: how to look it up
+```
+
+Add `--json` to `search` or `paper` for output a script or the skill can read.
+
+- **`search`** asks OpenAlex and PubMed, merges the same paper found in both, and ranks by study
+  design and then citations. Retracted papers stay in the list, flagged, at the end.
+- **`paper`** checks that the DOI exists in Crossref (an unverifiable reference is not a source,
+  [ADR-0014](docs/adr/0014-fetched-content-is-untrusted-data-and-every-effort-is-secured-end-to-end.md)).
+  It reports retraction, correction and concern notices from Retraction Watch and OpenAlex, the
+  funders, and an open-access copy.
+- Study designs are **tags the indexes assigned**, not grades of how well a study was done.
+
+An index that fails or rate-limits is skipped with a message, and the others still answer.
+Without `OPENALEX_API_KEY`, OpenAlex shares a small daily budget with everyone on your network.
+
+Developing: `uv sync`, then `uv run pytest`, `uv run ruff check`, `uv run basedpyright`. Tests
+replay recorded responses and never call the live APIs.
 
 ## Licence
 

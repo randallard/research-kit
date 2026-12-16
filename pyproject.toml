@@ -1,0 +1,51 @@
+[project]
+name = "research-kit"
+version = "0.1.0"
+description = "Search scholarly APIs and verify sources for a research site (ADR-0001)."
+readme = "README.md"
+license = "MIT OR Apache-2.0"
+requires-python = ">=3.13"
+# No runtime dependencies: HTTP is the standard library's urllib (ADR-0003: dependencies stay few).
+dependencies = []
+
+[project.scripts]
+research-kit = "research_kit.cli:main"
+
+[dependency-groups]
+dev = [
+  "basedpyright",
+  "hypothesis",
+  "pytest",
+  "ruff",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv]
+# ADR-0003: a new package version waits one day before uv will resolve it.
+exclude-newer = "1 day"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "S", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert by design.
+"tests/**" = ["S101"]
+
+[tool.basedpyright]
+# ADR-0002: pyright in strict mode. basedpyright is pyright's checker with the Node runtime
+# bundled in its wheel, so uv.lock pins it; the plain `pyright` package fetches its npm
+# package at first run, outside the lock.
+typeCheckingMode = "strict"
+pythonVersion = "3.13"
+include = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
