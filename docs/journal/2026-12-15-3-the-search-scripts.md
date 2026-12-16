@@ -64,3 +64,25 @@ responses.
 Live smoke test, on 2026-12-15: a search for static stretching and hamstring flexibility put two
 meta-analyses first. `paper` on the Wakefield DOI showed RETRACTED with both notices. `paper` on
 a made-up DOI said it is not usable as a source.
+
+## Later: keys are stored once
+
+Ryan reviewed step 3 (committed as `61650b3`) and asked for the key instructions to go in the
+walkthrough, with the key stored so it only has to be got once. A repo's `.env` can't do that,
+because every topic repo would need its own copy. So there's now a third layer:
+`~/.config/research-kit/env`, the user's own file, outside every repo. The order is the
+environment, then the repo's `.env`, then the user file. An empty value doesn't shadow a later
+layer. This sits within ADR-0010 ("a git-ignored local config file"); no new ADR.
+
+`research-kit config` shows where each setting comes from, and never its value. The walkthrough
+(`docs/walkthrough.md`, ADR-0019) now exists, with only its "Get your keys" section written. It
+tells the reader to get keys themselves and to decline any offer to request one with their
+email, which is the OpenAlex notice from above.
+
+## Later still: CI on `61650b3`
+
+The Python job passed. The OSV scan read `uv.lock` (12 packages) and found no issues, but the job
+still went red: uploading its SARIF needs code scanning, which a private repo on a free account
+doesn't have. The fix passes `upload-sarif: false` when the repo is private, so it still scans and
+still fails on a vulnerability. The template carries the same trap for any private project with
+a manifest; that's worth a note in template-propagation.

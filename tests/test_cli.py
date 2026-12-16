@@ -2,9 +2,11 @@
 
 import io
 import json
+from collections.abc import Mapping
+from pathlib import Path
 
 from research_kit.cli import main
-from research_kit.config import Settings, parse_dotenv, settings_from
+from research_kit.config import Settings, describe, parse_dotenv, settings_from, user_config_path
 from research_kit.http import _wait  # pyright: ignore[reportPrivateUsage]
 
 from .conftest import ReplayTransport
@@ -114,3 +116,30 @@ def test_retry_wait_is_capped() -> None:
     assert _wait("99999", 1) == 30.0
     assert _wait(None, 1) == 2.0
     assert _wait("soon", 10) == 30.0
+
+
+def test_first_layer_with_a_value_wins() -> None:
+    env = {"OPENALEX_API_KEY": ""}
+    repo = {"NCBI_API_KEY": "repo-ncbi"}
+    user = {"OPENALEX_API_KEY": "user-key", "NCBI_API_KEY": "user-ncbi"}
+    s = settings_from(env, repo, user)
+    assert s.openalex_api_key == "user-key"  # an empty value doesn't shadow a later layer
+    assert s.ncbi_api_key == "repo-ncbi"
+
+
+def test_user_config_path() -> None:
+    assert user_config_path({"XDG_CONFIG_HOME": "/x"}) == Path("/x/research-kit/env")
+    assert user_config_path({"HOME": "/h"}) == Path("/h/.config/research-kit/env")
+
+
+def test_describe_never_shows_values() -> None:
+    layers: list[tuple[str, Mapping[str, str]]] = [
+        ("environment", {}),
+        ("~/.config/research-kit/env", {"OPENALEX_API_KEY": "secret-key"}),
+        ("./.env", {"RESEARCH_CONTACT_EMAIL": "you@example.org"}),
+    ]
+    text = "\n".join(describe(layers))
+    assert "secret-key" not in text
+    assert "OPENALEX_API_KEY: set, from ~/.config/research-kit/env" in text
+    assert "RESEARCH_CONTACT_EMAIL: not set" in text  # the placeholder doesn't count
+    assert "NCBI_API_KEY: not set" in text

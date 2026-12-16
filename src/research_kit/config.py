@@ -1,11 +1,16 @@
 """Local settings: the contact email and API keys (ADR-0010).
 
-They come from the environment, or from a git-ignored `.env` file in the working directory.
-They are never committed. The environment wins over `.env`.
+Looked up in this order; the first that has a value wins:
+1. the environment;
+2. a git-ignored `.env` in the working directory, for a setting meant for one repo;
+3. the user's own file, `$XDG_CONFIG_HOME/research-kit/env` (normally
+   `~/.config/research-kit/env`). Set a key here once and every research repo uses it.
+
+None of them is ever committed: the user file lives outside every repo.
 """
 
 import os
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -33,10 +38,22 @@ def parse_dotenv(content: str) -> dict[str, str]:
     return values
 
 
-def settings_from(env: Mapping[str, str], dotenv: Mapping[str, str]) -> Settings:
+KEYS = ("RESEARCH_CONTACT_EMAIL", "OPENALEX_API_KEY", "NCBI_API_KEY")
+
+
+def _lookup(key: str, layers: Sequence[Mapping[str, str]]) -> str | None:
+    for layer in layers:
+        value = layer.get(key, "").strip()
+        if value:
+            return value
+    return None
+
+
+def settings_from(*layers: Mapping[str, str]) -> Settings:
+    """Settings from layers in priority order: the first layer with a value wins."""
+
     def get(key: str) -> str | None:
-        value = env.get(key) or dotenv.get(key)
-        return value.strip() if value and value.strip() else None
+        return _lookup(key, layers)
 
     email = get("RESEARCH_CONTACT_EMAIL")
     if email == "you@example.org":  # the placeholder in .env.example
@@ -48,7 +65,36 @@ def settings_from(env: Mapping[str, str], dotenv: Mapping[str, str]) -> Settings
     )
 
 
+def user_config_path(env: Mapping[str, str]) -> Path:
+    base = env.get("XDG_CONFIG_HOME", "").strip()
+    root = Path(base) if base else Path(env.get("HOME", str(Path.home()))) / ".config"
+    return root / "research-kit" / "env"
+
+
+def _read(path: Path) -> dict[str, str]:
+    return parse_dotenv(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+
+def sources(directory: Path | None = None) -> list[tuple[str, Mapping[str, str]]]:
+    """The layers, named, in priority order."""
+    env: Mapping[str, str] = os.environ
+    repo = (directory or Path.cwd()) / ".env"
+    user = user_config_path(env)
+    return [("environment", env), (str(repo), _read(repo)), (str(user), _read(user))]
+
+
 def load_settings(directory: Path | None = None) -> Settings:
-    path = (directory or Path.cwd()) / ".env"
-    dotenv = parse_dotenv(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    return settings_from(os.environ, dotenv)
+    return settings_from(*(layer for _, layer in sources(directory)))
+
+
+def describe(named_layers: Sequence[tuple[str, Mapping[str, str]]]) -> list[str]:
+    """Where each setting comes from. Never shows a value: only whether it is set, and where."""
+    lines: list[str] = []
+    for key in KEYS:
+        where = next((name for name, layer in named_layers if layer.get(key, "").strip()), None)
+        if key == "RESEARCH_CONTACT_EMAIL" and where is not None:
+            value = _lookup(key, [layer for _, layer in named_layers])
+            if value == "you@example.org":
+                where = None
+        lines.append(f"{key}: {'set, from ' + where if where else 'not set'}")
+    return lines

@@ -15,8 +15,7 @@ search scripts (`search`, `paper`, `pedro`) and the `python fast gates` CI job: 
 (Hypothesis properties, recorded responses), with ruff and basedpyright strict clean. See
 journal `2026-12-15-3`.
 
-**Next:** comes
-step 4, the site skeleton, which brings the site build, the content checks (ADR-0011) and axe
+**Next:** step 4, the site skeleton, which brings the site build, the content checks (ADR-0011) and axe
 into CI. ADR-0019 (where the walkthrough lives) is Accepted.
 
 ## Architecture
@@ -117,6 +116,9 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
   `P1D` in the lock.
 - ~~Whether OpenAlex asks for an API key~~. It has since 2026-02-13: `OPENALEX_API_KEY`, local.
 - When to make the repo public: after the first project, or once the skeleton works.
+  - Ryan, 2026-12-15: wait. **Before going public**, decide whether to rewrite `61650b3`: its
+    two fixtures still hold a paper's abstract (stripped since, ADR-0016). Rewriting it means a
+    force-push and needs Ryan's OK. The commit emails are already public via cycle-in.
 - The shape of `research.json`, worked out with cycle-in.
 
 ---
@@ -129,3 +131,6 @@ _History accretes below, oldest first. See [`journal/`](journal/README.md) for t
 - 2026-12-15: rules accepted. ADR-0019 proposed: the walkthrough lives here, and cycle-in links to it.
 - 2026-12-15: step 3 written (search scripts and the Python CI job), awaiting Ryan's review. Both open API questions are answered. See journal `-3`.
 - 2026-12-15: step 3 reviewed and committed. ADR-0019 accepted.
+- 2026-12-15: CI on `61650b3`: the Python job is green. The OSV scan is clean but went red on the SARIF upload (no code scanning on a private repo); fixed in the next commit.
+- 2026-12-15: keys are stored once per computer in `~/.config/research-kit/env`. `research-kit config` shows where each comes from. The walkthrough is started with its "Get your keys" section.
+- 2026-12-15: abstracts stripped from the fixtures (ADR-0016). Going public deferred (see Open questions).

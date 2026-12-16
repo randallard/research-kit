@@ -5,13 +5,14 @@ Each index that fails is skipped with a message, and the rest still answer (ADR-
 
 import argparse
 import json
+import os
 import sys
 from collections.abc import Callable, Sequence
 from datetime import date
 from typing import TextIO
 
 from research_kit.clients import Crossref, OpenAlex, PubMed
-from research_kit.config import Settings, load_settings
+from research_kit.config import Settings, describe, load_settings, sources, user_config_path
 from research_kit.core.merge import combine, dedupe, rank
 from research_kit.core.model import Record
 from research_kit.core.report import detail_lines, summary_lines, to_dict
@@ -35,6 +36,8 @@ def _parser() -> argparse.ArgumentParser:
     d.add_argument("doi")
     d.add_argument("--json", action="store_true")
 
+    sub.add_parser("config", help="show which keys are set and where from (never their values)")
+
     e = sub.add_parser("pedro", help="how to look up a trial's PEDro score (there is no API)")
     e.add_argument("title", nargs="?", default=None)
     return p
@@ -56,7 +59,8 @@ def search(
     from_year: int | None = args.from_year
     if settings.openalex_api_key is None:
         print(
-            "note: no OPENALEX_API_KEY, so OpenAlex shares a small daily budget (see .env.example)",
+            "note: no OPENALEX_API_KEY, so OpenAlex shares a small daily budget "
+            "(see docs/walkthrough.md, Get your keys)",
             file=err,
         )
     found = _try(
@@ -161,6 +165,10 @@ def main(
     args = _parser().parse_args(argv)
     if args.command == "pedro":
         return pedro(args, out)
+    if args.command == "config":
+        print("\n".join(describe(sources())), file=out)
+        print(f"Your own settings file: {user_config_path(os.environ)}", file=out)
+        return 0
     settings = settings or load_settings()
     transport = transport or UrllibTransport(contact_email=settings.contact_email)
     if args.command == "search":

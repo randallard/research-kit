@@ -1,7 +1,7 @@
 """Recorded responses, replayed. Tests never call the live APIs (ADR-0002).
 
 The fixtures in tests/fixtures/ were recorded from the live APIs on 2026-12-15, with no key or
-email sent.
+email sent. Abstracts were removed from them: we summarise and link, never reproduce (ADR-0016).
 """
 
 import json

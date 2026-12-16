@@ -52,8 +52,8 @@ research-kit is a template repository:
 gh repo create research-<topic> --template randallard/research-kit
 ```
 
-Set your contact email for the scholarly APIs locally, never in the repo. See
-[`.env.example`](.env.example) and [ADR-0010](docs/adr/0010-the-contact-email-for-scholarly-apis-is-a-local-uncommitted-setting.md).
+Set your keys and contact email once per computer, never in a repo. See the
+[walkthrough](docs/walkthrough.md#1-get-your-keys) and [ADR-0010](docs/adr/0010-the-contact-email-for-scholarly-apis-is-a-local-uncommitted-setting.md).
 
 ## The search scripts
 
@@ -75,6 +75,9 @@ Add `--json` to `search` or `paper` for output a script or the skill can read.
 
 An index that fails or rate-limits is skipped with a message, and the others still answer.
 Without `OPENALEX_API_KEY`, OpenAlex shares a small daily budget with everyone on your network.
+Get your keys once and store them in `~/.config/research-kit/env`, as the
+[walkthrough](docs/walkthrough.md#1-get-your-keys) shows. `uv run research-kit config` checks
+them without printing them.
 
 Developing: `uv sync`, then `uv run pytest`, `uv run ruff check`, `uv run basedpyright`. Tests
 replay recorded responses and never call the live APIs.
