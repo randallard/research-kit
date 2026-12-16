@@ -51,3 +51,12 @@ axe on a stale build, and an end-to-end `init-topic` on a scratch copy (build ki
 
 - The workflows have only run locally in pieces. Seeing them work needs a topic repo on GitHub:
   run `gh workflow run research-review.yml` there.
+
+## After the commit: lychee and private repos
+
+CI on `77d266a` failed in lychee: the example's "how to contribute" link to research-kit's
+`CONTRIBUTING.md` is a 404 to an anonymous request while the repo is private. ADR-0021 expected
+this only for private topic repos; it hit research-kit first, and the first topic repo will be
+private too (Ryan, step 7). The fix gives the lychee step the job's read-only `GITHUB_TOKEN`,
+which lychee uses only for GitHub links and which can read the repo the workflow runs in.
+Checked locally: anonymous, one 404; with a token, none.

@@ -249,7 +249,11 @@ jobs:
           curl -fsSL -o lychee.tgz "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-gnu.tar.gz"
           echo "${LYCHEE_SHA256}  lychee.tgz" | sha256sum -c -
           tar xzf lychee.tgz --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+      # The job's read-only token lets lychee see this repo's own files (CONTRIBUTING.md) while
+      # the repo is private; anonymously they 404. lychee sends it only to GitHub.
       - name: external links
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: '"$RUNNER_TEMP/lychee" --config lychee.toml "research/**/*.md"'
       - name: install axe-core (pinned, checksum-verified) and Chromium
         env:
