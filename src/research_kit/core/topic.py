@@ -1,0 +1,242 @@
+"""Turning a fresh copy of the template into one research effort's repo. Pure: text in, text out.
+
+The shell (`research-kit init-topic`) does the file work. Everything here is the content.
+"""
+
+import json
+import re
+from dataclasses import dataclass, replace
+from datetime import date
+
+from research_kit.core.text import clean_text
+
+KINDS = ("evidence", "build")
+
+
+@dataclass(frozen=True)
+class Topic:
+    title: str  # short, for the site name: "Flexibility"
+    question: str  # in the person's own words
+    kind: str  # evidence | build (ADR-0012)
+    site_url: str  # where GitHub Pages will serve it
+    started: date
+
+
+class TopicError(ValueError):
+    pass
+
+
+def cleaned(t: Topic) -> Topic:
+    """The topic with its free text cleaned (control characters and markup removed), so it is
+    safe in YAML, Markdown and the terminal."""
+    return replace(t, title=clean_text(t.title), question=clean_text(t.question))
+
+
+def validate(t: Topic) -> None:
+    if t.kind not in KINDS:
+        raise TopicError(f"kind must be one of {KINDS}")
+    if not t.title.strip() or not t.question.strip():
+        raise TopicError("title and question can't be empty")
+    if not re.match(r"^https://[^\s]+/$", t.site_url):
+        raise TopicError("site URL must start with https:// and end with /")
+
+
+def _yaml_string(s: str) -> str:
+    """A double-quoted YAML scalar. JSON's string escaping is valid YAML."""
+    return json.dumps(s.strip(), ensure_ascii=False)
+
+
+def _set_value(text: str, key: str, value: str) -> str:
+    """Replace the value of the first line `<indent><key>: <value>`, keeping the indent and any
+    trailing comment."""
+    pattern = rf"^(\s*{re.escape(key)}: )(\"[^\"]*\"|[^#\n]*?)(\s+#.*)?$"
+    new, count = re.subn(
+        pattern, lambda m: f"{m.group(1)}{value}{m.group(3) or ''}", text, count=1, flags=re.M
+    )
+    if count != 1:
+        raise TopicError(f"mkdocs.yml has no `{key}:` line")
+    return new
+
+
+def configure_mkdocs(text: str, t: Topic) -> str:
+    """Set the topic's lines in mkdocs.yml, keeping every comment and every other line."""
+    t = cleaned(t)
+    validate(t)
+    out = text
+    for key, value in (
+        ("site_name", _yaml_string("Research: " + t.title)),
+        ("site_description", _yaml_string(t.question)),
+        ("site_url", t.site_url),
+        ("kind", t.kind),
+        ("question", _yaml_string(t.question)),
+        ("last_reviewed", f'"{t.started.isoformat()}"'),
+    ):
+        out = _set_value(out, key, value)
+    return out
+
+
+def pages(t: Topic) -> dict[str, str]:
+    """The blank research site: every required page, nothing invented. Paths are relative to
+    the docs directory. The glossary and its tooltips are kept as they are: they define general
+    research terms (DOI, GRADE, PEDro) that every topic uses."""
+    t = cleaned(t)
+    validate(t)
+    d = t.started.isoformat()
+    blank = {
+        "index.md": f"""# {t.title}
+
+## The question
+
+{t.question.strip()}
+
+The [definition](definition.md) says what this means precisely, and changes as the research does.
+
+## Short answer
+
+Not yet: the research has just started.
+
+## Findings
+
+None yet. Each finding will cite at least one [source](sources/index.md).
+
+## Decisions
+
+None yet: see [Decisions](decisions/index.md).
+""",
+        "definition.md": f"""# Definition
+
+What this research means by its question, precisely. It changes as the research finds things
+out, and each change says what caused it.
+
+## What we mean
+
+Not settled yet. The first step is working this out.
+
+## Change history
+
+| Date | Change | Because of |
+|---|---|---|
+| {d} | Question asked. | The starting point. |
+
+## To re-check
+
+Nothing yet.
+""",
+        "ahead.md": """# Looking ahead
+
+## What's still open
+
+Everything, for now.
+
+## How to contribute
+
+Found something newer, or something we got wrong? Open an issue or a pull request on this
+site's repository. Every source needs a link, a summary in your own words, and its retraction
+status.
+
+## Where this research is used
+
+Nowhere yet.
+""",
+        "sources/index.md": """# Sources
+
+Each source has its own page: a link, a summary in our own words, its rating, its retraction
+status, who paid for it, and the date it was checked.
+
+None yet.
+""",
+        "decisions/index.md": """# Decisions
+
+Each decision has its own page, with the evidence it rests on and how sure we are.
+
+None yet.
+""",
+    }
+    if t.kind == "build":
+        blank["sector.md"] = """# Sector concerns
+
+The legal, safety and privacy concerns of this kind of build, each with a source and a decided
+response. Not yet researched.
+"""
+        blank["security.md"] = """# Security
+
+The threats to what's being built, and the mitigation decided for each, with sources. Not yet
+researched.
+"""
+    return blank
+
+
+def ledger(t: Topic) -> str:
+    """docs/PROGRESS.md for a topic repo: the research ledger the partner resumes from."""
+    t = cleaned(t)
+    validate(t)
+    return f"""# Research ledger: {t.title}
+
+_Started {t.started.isoformat()}. The research-partner skill reads this first and updates it
+at the end of every session, with the person's agreement. It is the working state; the site
+(`research/`) is the agreed result._
+
+## Now
+
+- **Question:** {t.question.strip()}
+- **Kind:** {t.kind}
+- **Way in:** not recorded yet (an intention, a claim met, curiosity, or something to build)
+- **Step:** define
+- **Waiting on:** the first session
+
+## Definition, in progress
+
+Nothing yet.
+
+## Claims to check
+
+Nothing yet.
+
+## Candidate sources (found, not yet agreed)
+
+Nothing yet.
+
+## Misconceptions found
+
+Nothing yet.
+
+## Terms to add
+
+Nothing yet.
+
+## Skills and tasks proposed
+
+Nothing yet.
+
+---
+
+## Session log
+
+_Append-only, newest last._
+
+- {t.started.isoformat()}: repo made from research-kit and set up with `research-kit init-topic`.
+"""
+
+
+def readme(t: Topic) -> str:
+    t = cleaned(t)
+    validate(t)
+    return f"""# Research: {t.title}
+
+> {t.question.strip()}
+
+A research site, made with [research-kit](https://github.com/randallard/research-kit). The
+site is in `research/`, built to {t.site_url}.
+
+- Where the research stands: [`docs/PROGRESS.md`](docs/PROGRESS.md).
+- The rules it follows: [`RULES.md`](RULES.md).
+- Preview it: `uv run zensical serve`. Check it: `uv run research-kit check`.
+
+Code is MIT OR Apache-2.0. The research content is CC BY 4.0.
+"""
+
+
+# research-kit's own story, which a topic repo doesn't inherit. Its ADRs stay: they explain the
+# rules and the code the topic repo still runs.
+REMOVE = ("docs/walkthrough.md",)
+REMOVE_GLOBS = ("docs/journal/2*.md",)

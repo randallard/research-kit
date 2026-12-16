@@ -1,0 +1,9 @@
+/* ADR-0007: the theme's active-navigation colour is 3.75:1 on its highlight (#526cfe on
+   #eef0ff), under WCAG AA's 4.5:1. axe in CI caught it. Darker in light mode, lighter in dark.
+   The selectors match the theme's own, plus the scheme, so they win on specificity. */
+[data-md-color-scheme="default"] .md-nav--primary .md-nav__item .md-nav__link--active {
+  color: #303fa1;
+}
+[data-md-color-scheme="slate"] .md-nav--primary .md-nav__item .md-nav__link--active {
+  color: #c5cbff;
+}

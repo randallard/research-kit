@@ -32,6 +32,7 @@ jobs:
       rust: ${{ steps.d.outputs.rust }}
       ts: ${{ steps.d.outputs.ts }}
       python: ${{ steps.d.outputs.python }}
+      site: ${{ steps.d.outputs.site }}
       api: ${{ steps.d.outputs.api }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -44,13 +45,16 @@ jobs:
           [ -f Cargo.toml ] && rust=true
           [ -f package.json ] && ts=true
           [ -f pyproject.toml ] && python=true # research-kit, ADR-0001
+          site=false
+          [ -f pyproject.toml ] && [ -f mkdocs.yml ] && site=true # a research site (ADR-0020)
           # ADR-1019: an OpenAPI document at the top level or directly in openapi/.
           { [ -f openapi.yaml ] || compgen -G 'openapi/*.yaml' >/dev/null; } && api=true
           echo "rust=$rust" >> "$GITHUB_OUTPUT"
           echo "ts=$ts" >> "$GITHUB_OUTPUT"
           echo "python=$python" >> "$GITHUB_OUTPUT"
+          echo "site=$site" >> "$GITHUB_OUTPUT"
           echo "api=$api" >> "$GITHUB_OUTPUT"
-          echo "rust=$rust ts=$ts python=$python api=$api"
+          echo "rust=$rust ts=$ts python=$python site=$site api=$api"
 
   # ── Rust ────────────────────────────────────────────────────────────────────
   rust-gates:
@@ -191,13 +195,72 @@ jobs:
           version: "0.13.12" # bump with the local uv; uv.lock revision 5 needs a recent uv
       - run: uv sync --locked
       - name: lint
-        run: uv run ruff check --output-format github src tests
+        run: uv run ruff check --output-format github src tests scripts/axe_check.py
       - name: format
-        run: uv run ruff format --check src tests
+        run: uv run ruff format --check src tests scripts/axe_check.py
       - name: types (strict)
         run: uv run basedpyright
       - name: test (examples, properties, recorded responses; never the live APIs)
         run: uv run pytest
+
+  # The research site (ADR-0011, ADR-0020): built strictly by Zensical, then checked for what a
+  # reader trusts, including every DOI against Crossref. research.json is generated, never
+  # hand-written. External links by lychee; accessibility by axe, WCAG 2.1 A/AA, light and dark
+  # (ADR-0007). lychee and axe-core are fetched at pinned versions and checksum-verified, like
+  # gitleaks below. Bump each version and checksum together.
+  site:
+    name: research site
+    needs: detect
+    if: needs.detect.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20 # ADR-1005: room for the Chromium install
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - run: uv sync --locked
+      - name: content invariants
+        run: uv run research-kit check
+      - name: build (strict)
+        run: uv run zensical build --strict
+      - name: research.json
+        run: uv run research-kit export --out _site/research.json
+      - name: every DOI exists and no unmarked retraction (Crossref)
+        run: uv run research-kit check --online
+      - name: install lychee (pinned, checksum-verified)
+        env:
+          LYCHEE_VERSION: 0.24.2
+          LYCHEE_SHA256: 1f4e0ef7f6554a6ed33dd7ac144fb2e1bbed98598e7af973042fc5cd43951c9a # x86_64-unknown-linux-gnu
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o lychee.tgz "https://github.com/lycheeverse/lychee/releases/download/lychee-v${LYCHEE_VERSION}/lychee-x86_64-unknown-linux-gnu.tar.gz"
+          echo "${LYCHEE_SHA256}  lychee.tgz" | sha256sum -c -
+          tar xzf lychee.tgz --strip-components=1 lychee-x86_64-unknown-linux-gnu/lychee
+      - name: external links
+        run: '"$RUNNER_TEMP/lychee" --config lychee.toml "research/**/*.md"'
+      - name: install axe-core (pinned, checksum-verified) and Chromium
+        env:
+          AXE_VERSION: 4.14.1
+          AXE_SHA256: e6b0ce02b84d892e2e33e403485e7f3d6c29e2be6df65daf44d89ba564139745 # npm tarball
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o axe.tgz "https://registry.npmjs.org/axe-core/-/axe-core-${AXE_VERSION}.tgz"
+          echo "${AXE_SHA256}  axe.tgz" | sha256sum -c -
+          tar xzf axe.tgz package/axe.min.js
+          cd "$GITHUB_WORKSPACE"
+          uv sync --locked --group a11y
+          uv run --group a11y playwright install --with-deps chromium
+      - name: accessibility (axe, WCAG 2.1 A/AA, light and dark)
+        run: uv run --group a11y python scripts/axe_check.py _site "$RUNNER_TEMP/package/axe.min.js"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        if: vars.DEPLOY_PAGES == 'true'
+        with:
+          path: _site
 
   # ── HTTP APIs ───────────────────────────────────────────────────────────────
   # ADR-1019: every OpenAPI document is linted against the api-standards ruleset, vendored at a
@@ -321,9 +384,9 @@ jobs:
 
   deploy:
     name: deploy to Pages
-    needs: [ts-gates, ts-supply-chain, secret-scan]
+    needs: [site, secret-scan] # research-kit sites; a TS project would need ts-gates here instead
     # Opt in per project: Settings → Variables → DEPLOY_PAGES = true.
-    # Remember `base` must match the repo name or every asset 404s.
+    # Set mkdocs.yml's site_url to the Pages address.
     if: vars.DEPLOY_PAGES == 'true' && github.ref == 'refs/heads/main'
     permissions:
       pages: write

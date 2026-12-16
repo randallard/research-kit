@@ -5,8 +5,9 @@ This is the walkthrough for researching a topic and publishing it as a site
 grows as the tools do. Only the sections marked ready describe something that works today.
 
 1. [Get your keys](#1-get-your-keys): once per computer. **Ready.**
-2. Start a research repo from the template. *Written with the site skeleton (worklist step 4).*
-3. Work it through with the research partner. *Written with the skill (step 5).*
+2. [Start a research repo](#2-start-a-research-repo): once per topic. **Ready.**
+3. [Work it through with the research partner](#3-work-it-through-with-the-research-partner).
+   **Ready, first version.**
 4. Publish, review and contribute. *Written with the review tools (step 6).*
 
 ## 1. Get your keys
@@ -74,3 +75,45 @@ The first place that has a value wins:
 
 Revoke it where you got it, then make a new one and put it in the file. OpenAlex and NCBI both
 let you regenerate a key from the same settings page.
+
+## 2. Start a research repo
+
+Each topic gets its own repo, made from research-kit:
+
+```bash
+gh repo create research-<topic> --template randallard/research-kit --public --clone
+cd research-<topic>
+uv sync
+```
+
+Then open Claude Code in it and say what you want to research. The research partner sets the
+repo up with you. Underneath, it runs `research-kit init-topic`, which:
+- sets the title, the question, the kind of effort (evidence or build) and the site address;
+- replaces the example research with blank pages;
+- removes research-kit's own build history;
+- starts the ledger, `docs/PROGRESS.md`, which is where the research stands.
+
+The rules (`RULES.md`) and their reasons (`docs/adr/`) stay, because they apply to every topic.
+
+## 3. Work it through with the research partner
+
+Start a session and bring what you have. Any of these is a fine start:
+- an intention: "I think I should get more physically flexible";
+- a claim you met: "I saw this video and it says X";
+- curiosity: "I wonder about Y";
+- something to build: "I want an automated drone to survey my property".
+
+The partner works it through with you, a step at a time:
+- **define** what you really mean;
+- **research** it, peer-reviewed evidence first;
+- **verify** each source: it exists, it isn't retracted, and you can see who paid for it;
+- **correct** misconceptions;
+- **learn** the terms;
+- **decide**;
+- **propose** the skills and tasks that follow.
+
+Nothing goes on the site until you agree to it. At the end of each session it updates the
+ledger, so the next session picks up where you left off.
+
+Before you push, preview the site with `uv run zensical serve`, and check it with
+`uv run research-kit check`.

@@ -15,8 +15,16 @@ search scripts (`search`, `paper`, `pedro`) and the `python fast gates` CI job: 
 (Hypothesis properties, recorded responses), with ruff and basedpyright strict clean. See
 journal `2026-12-15-3`.
 
-**Next:** step 4, the site skeleton, which brings the site build, the content checks (ADR-0011) and axe
-into CI. ADR-0019 (where the walkthrough lives) is Accepted.
+**Steps 4 and 5 are done and uncommitted until Ryan reviews them** (journal `-4`, `-5`).
+- **Step 4:** the site skeleton on Zensical (ADR-0020), `check`, `--online`, `export`, lychee
+  and axe, all in the `research site` CI job.
+- **Step 5:** the `research-partner` skill and `research-kit init-topic`. It turns a fresh copy
+  of the template into a topic repo, with the ledger as its `docs/PROGRESS.md`.
+
+56 tests pass. axe finds no violations.
+
+**Next:** Ryan reviews and commits. Then step 6 (the six-month review issue, CONTRIBUTING, the
+PR template), or go straight to step 7, the first project, to test the skill for real.
 
 ## Architecture
 
@@ -83,14 +91,14 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
    - a pure core and HTTP clients, tested on recorded responses;
    - commands: `search`, `paper`, and a manual PEDro lookup;
    - the Python CI job: ruff, pyright, pytest, the site build, axe.
-4. **The site skeleton:**
+4. ~~**The site skeleton**~~. Done 2026-12-15, awaiting review (journal `-4`).
    - an index that summarises everything;
    - glossary tooltips;
    - `sources/`, `decisions/` and `ahead.md` (looking ahead, and what it's used for);
    - `research.json`;
    - `last_reviewed`;
    - `extra.related`.
-5. **The `research-partner` skill:**
+5. ~~**The `research-partner` skill**~~. First version 2026-12-15, awaiting review (journal `-5`):
    - the three ways in;
    - the loop;
    - the interview rule;
@@ -98,7 +106,12 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
 6. **Review:**
    - a scheduled Action opens an issue after six months;
    - an optional banner shows the last review date, with links to the tools, the training and
-     the PR process;
+     the PR process. **It shows only when a site is stale** (Ryan, 2026-12-15): the six-month
+     Action sets `review_banner: true` when it opens the issue, and finishing a review sets it
+     back to `false` with a new `last_reviewed`. Static HTML, no JavaScript; Zensical's
+     templates can't read today's date, so the build can't decide this itself. Until step 6
+     is built, the banner shows whenever `review_banner` is true, as it is in the example.
+     Record it in an ADR when built;
    - `CONTRIBUTING.md` and a PR template.
 7. **The first project, by the skill.** The candidates:
    - "a way to do good research and compile it in a public, useful, easy-to-read website";
@@ -112,6 +125,7 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
 
 ## Open questions
 
+- ~~How a topic repo sheds research-kit's own `docs/`~~. With `research-kit init-topic` (journal `-5`).
 - ~~Whether uv's `exclude-newer` takes a relative duration~~. It does: `"1 day"`, recorded as
   `P1D` in the lock.
 - ~~Whether OpenAlex asks for an API key~~. It has since 2026-02-13: `OPENALEX_API_KEY`, local.
@@ -134,3 +148,6 @@ _History accretes below, oldest first. See [`journal/`](journal/README.md) for t
 - 2026-12-15: CI on `61650b3`: the Python job is green. The OSV scan is clean but went red on the SARIF upload (no code scanning on a private repo); fixed in the next commit.
 - 2026-12-15: keys are stored once per computer in `~/.config/research-kit/env`. `research-kit config` shows where each comes from. The walkthrough is started with its "Get your keys" section.
 - 2026-12-15: abstracts stripped from the fixtures (ADR-0016). Going public deferred (see Open questions).
+- 2026-12-15: CI green on `612ad5b`. Ryan chose Zensical over Material (ADR-0020). Site skeleton, content checks and the site CI job built, awaiting review. See journal `-4`.
+- 2026-12-15: step 4 finished: lychee and axe in CI. axe caught a contrast failure in the theme, now fixed. Awaiting review.
+- 2026-12-15: step 5's first version: the research-partner skill and `init-topic`. Awaiting review.

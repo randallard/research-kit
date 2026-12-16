@@ -4,8 +4,8 @@ Tools for doing research well and publishing it as a public website that is usef
 read. Each research effort gets its own site.
 
 > **Status: early.** The architecture is decided ([`docs/adr/`](docs/adr/README.md)), the rules
-> are written ([`RULES.md`](RULES.md)), and the search scripts work. The skill and the site
-> skeleton are not built yet. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
+> are written ([`RULES.md`](RULES.md)), the search scripts work, the site skeleton builds, and the
+> research-partner skill has its first version. No research has been run through it yet. See [`docs/PROGRESS.md`](docs/PROGRESS.md).
 
 ## What it will hold
 
@@ -34,7 +34,7 @@ read. Each research effort gets its own site.
   evidence. Sources are summarised and linked, never copied.
 - **Search scripts** (Python, run with `uv`). They query OpenAlex, PubMed and Crossref for
   papers, study designs, retractions and open-access copies. Semantic Scholar is planned.
-- **A site skeleton** (MkDocs Material) with:
+- **A site skeleton** (Zensical, from an `mkdocs.yml`; [ADR-0020](docs/adr/0020-sites-are-built-with-zensical-from-an-mkdocs-compatible-config.md)) with:
   - an index that summarises everything;
   - glossary hover tooltips;
   - a page per source;
@@ -78,6 +78,13 @@ Without `OPENALEX_API_KEY`, OpenAlex shares a small daily budget with everyone o
 Get your keys once and store them in `~/.config/research-kit/env`, as the
 [walkthrough](docs/walkthrough.md#1-get-your-keys) shows. `uv run research-kit config` checks
 them without printing them.
+
+## The site
+
+`uv run zensical serve` previews it. `uv run research-kit check` checks what a reader trusts:
+every finding cites a source, every source page is complete, and every decision shows its
+evidence. `--online` also checks each DOI against Crossref. `uv run research-kit export` writes
+`research.json`. CI runs all of these, plus the strict build.
 
 Developing: `uv sync`, then `uv run pytest`, `uv run ruff check`, `uv run basedpyright`. Tests
 replay recorded responses and never call the live APIs.

@@ -5,18 +5,28 @@ description = "Search scholarly APIs and verify sources for a research site (ADR
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 requires-python = ">=3.13"
-# No runtime dependencies: HTTP is the standard library's urllib (ADR-0003: dependencies stay few).
-dependencies = []
+# HTTP is the standard library's urllib; PyYAML reads the site's config and front matter
+# (ADR-0003: dependencies stay few).
+dependencies = [
+    "pyyaml>=6.0.5",
+]
 
 [project.scripts]
 research-kit = "research_kit.cli:main"
 
 [dependency-groups]
+a11y = [
+    "playwright>=1.66.0",
+]
 dev = [
   "basedpyright",
   "hypothesis",
   "pytest",
   "ruff",
+  "types-pyyaml>=6.0.12.20261206",
+]
+site = [
+    "zensical>=0.1.6",
 ]
 
 [build-system]
@@ -26,6 +36,7 @@ build-backend = "uv_build"
 [tool.uv]
 # ADR-0003: a new package version waits one day before uv will resolve it.
 exclude-newer = "1 day"
+default-groups = ["dev", "site"]
 
 [tool.ruff]
 line-length = 100

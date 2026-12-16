@@ -39,3 +39,4 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .hypothesis/
+_site/

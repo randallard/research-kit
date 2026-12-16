@@ -94,7 +94,7 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [0001](0001-the-search-scripts-are-python-run-with-uv.md) | The search scripts are Python, run with uv | Accepted |
 | [0002](0002-provable-lite-in-python-pure-core-hypothesis-strict-types.md) | Rigor tier: provable-lite, in its Python form | Accepted |
 | [0003](0003-python-dependencies-wait-one-day-and-are-locked.md) | Python dependencies are locked, and new versions wait one day | Accepted |
-| [0004](0004-research-is-files-in-git-and-sites-are-static-mkdocs-on-github-pages.md) | Research is files in git, and each site is static MkDocs Material on GitHub Pages | Accepted |
+| [0004](0004-research-is-files-in-git-and-sites-are-static-mkdocs-on-github-pages.md) | Research is files in git, and each site is static MkDocs Material on GitHub Pages | Superseded by 0020 (engine only) |
 | [0005](0005-each-research-effort-is-its-own-repo-made-from-research-kit-as-a-template.md) | Each research effort is its own repo, made from research-kit as a GitHub template | Accepted |
 | [0006](0006-code-is-mit-or-apache-and-research-content-is-cc-by-4.md) | Code is MIT OR Apache-2.0, and research content is CC BY 4.0 | Accepted |
 | [0007](0007-built-research-pages-get-an-axe-accessibility-check-in-ci.md) | Built research pages get an axe accessibility check in CI | Accepted |
@@ -110,6 +110,7 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [0017](0017-uncertainty-is-stated-plainly.md) | Uncertainty is stated plainly: weak, mixed and missing evidence are findings | Accepted |
 | [0018](0018-each-source-records-who-paid-for-it-and-any-conflicts.md) | Each source records who paid for it and any declared conflicts | Accepted |
 | [0019](0019-the-walkthrough-lives-in-research-kit-and-cycle-in-links-to-it.md) | The walkthrough lives in research-kit, and cycle-in's quick start links to it | Accepted |
+| [0020](0020-sites-are-built-with-zensical-from-an-mkdocs-compatible-config.md) | Sites are built with Zensical, from an mkdocs.yml it shares with Material | Accepted |
 
 ### Inherited standards (from the template; don't edit here)
 

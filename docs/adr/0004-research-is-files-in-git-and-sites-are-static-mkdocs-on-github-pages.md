@@ -1,5 +1,5 @@
 # ADR-0004: Research is files in git, and each site is static MkDocs Material on GitHub Pages
-- Status: Accepted
+- Status: Superseded by [ADR-0020](0020-sites-are-built-with-zensical-from-an-mkdocs-compatible-config.md) for the build engine only; files in git, static sites and GitHub Pages still stand
 - Date: 2026-12-15
 - Deciders: Ryan Khetlyr (interview at project start, with Claude)
 

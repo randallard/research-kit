@@ -1,0 +1,64 @@
+# The research site (ADR-0004, ADR-0020). Built with `zensical build --strict`; kept to
+# what Material for MkDocs also reads, so `mkdocs build --strict` stays a fallback.
+site_name: "Research: example topic"
+site_description: "Replace with one line on what this research is about."
+site_url: https://example.github.io/research-example/
+docs_dir: research
+site_dir: _site
+strict: true
+
+theme:
+  name: material
+  custom_dir: overrides
+  palette: # follows the reader's system setting; both schemes are checked by axe (ADR-0007)
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - content.tooltips # glossary hover tooltips
+    - navigation.indexes
+    - navigation.sections
+    - toc.follow
+
+extra_css:
+  - stylesheets/a11y.css
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.snippets:
+      base_path: [snippets]
+      auto_append: [abbreviations.md] # every page gets the glossary's tooltips
+      check_paths: true
+
+nav:
+  - Summary: index.md
+  - Definition: definition.md
+  - Sources: sources/index.md
+  - Decisions: decisions/index.md
+  - Looking ahead: ahead.md
+  - Glossary: glossary.md
+
+# What the research is, for the banner, research.json and `research-kit check`.
+extra:
+  research:
+    kind: evidence # evidence | build (ADR-0012); build efforts also need sector.md and security.md
+    question: "Replace with the question, in the person's own words."
+    last_reviewed: "2026-12-15" # quoted: Zensical rejects a YAML date here; set at each review; the six-month reminder counts from here
+    review_banner: true # show "last reviewed" and the invitation to contribute
+    kit: https://github.com/randallard/research-kit
+    related: [] # other research sites: - {title: ..., url: ...}
+    used_for: [] # where this research is used: - {title: ..., url: ...}

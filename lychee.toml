@@ -1,0 +1,7 @@
+# External links on the research site (ADR-0011). CI runs: lychee 'research/**/*.md'
+# DOI links are excluded: `research-kit check --online` verifies each DOI against Crossref,
+# and publishers' sites often refuse automated clients, which would make this check flaky.
+exclude = ['^https://doi\.org/']
+max_retries = 3
+timeout = 20
+no_progress = true
