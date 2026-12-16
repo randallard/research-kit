@@ -44,6 +44,8 @@ def test_init_topic_makes_a_blank_site_that_passes(tmp_path: Path) -> None:
     research = obj(obj(config.get("extra")).get("research"))
     assert research.get("question") == TOPIC.question
     assert config.get("site_name") == "Research: Flexibility"
+    assert research.get("repo") == "https://github.com/example/research-flexibility"
+    assert research.get("stale") is False
     assert not list((root / "research" / "sources").glob("lin-*.md"))
 
 
@@ -86,6 +88,8 @@ def test_bad_topics_are_refused() -> None:
         replace(TOPIC, title="\x00\x1b"),  # nothing left once cleaned
         replace(TOPIC, site_url="http://example.org/"),
         replace(TOPIC, site_url="https://example.org"),
+        replace(TOPIC, repo_url="https://github.com/a/b/"),
+        replace(TOPIC, repo_url="github.com/a/b"),
     ):
         with pytest.raises(TopicError):
             ledger(bad)

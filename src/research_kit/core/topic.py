@@ -20,6 +20,7 @@ class Topic:
     kind: str  # evidence | build (ADR-0012)
     site_url: str  # where GitHub Pages will serve it
     started: date
+    repo_url: str = ""  # the topic's GitHub repo; derived from a github.io site_url when empty
 
 
 class TopicError(ValueError):
@@ -39,6 +40,19 @@ def validate(t: Topic) -> None:
         raise TopicError("title and question can't be empty")
     if not re.match(r"^https://[^\s]+/$", t.site_url):
         raise TopicError("site URL must start with https:// and end with /")
+    if t.repo_url and not re.match(r"^https://[^\s/]+/[^\s]+[^/\s]$", t.repo_url):
+        raise TopicError("repo URL must start with https:// and not end with /")
+
+
+def derive_repo_url(site_url: str) -> str:
+    """The repo behind a GitHub Pages project site, https://<owner>.github.io/<repo>/, or ""
+    when the site is elsewhere (a custom domain says nothing about the repo)."""
+    m = re.match(r"^https://([A-Za-z0-9-]+)\.github\.io/([A-Za-z0-9._-]+)/$", site_url)
+    return f"https://github.com/{m.group(1)}/{m.group(2)}" if m else ""
+
+
+def repo_url(t: Topic) -> str:
+    return t.repo_url or derive_repo_url(t.site_url)
 
 
 def _yaml_string(s: str) -> str:
@@ -46,7 +60,7 @@ def _yaml_string(s: str) -> str:
     return json.dumps(s.strip(), ensure_ascii=False)
 
 
-def _set_value(text: str, key: str, value: str) -> str:
+def set_value(text: str, key: str, value: str) -> str:
     """Replace the value of the first line `<indent><key>: <value>`, keeping the indent and any
     trailing comment."""
     pattern = rf"^(\s*{re.escape(key)}: )(\"[^\"]*\"|[^#\n]*?)(\s+#.*)?$"
@@ -70,8 +84,10 @@ def configure_mkdocs(text: str, t: Topic) -> str:
         ("kind", t.kind),
         ("question", _yaml_string(t.question)),
         ("last_reviewed", f'"{t.started.isoformat()}"'),
+        ("stale", "false"),
+        ("repo", _yaml_string(repo_url(t))),
     ):
-        out = _set_value(out, key, value)
+        out = set_value(out, key, value)
     return out
 
 
@@ -82,6 +98,12 @@ def pages(t: Topic) -> dict[str, str]:
     t = cleaned(t)
     validate(t)
     d = t.started.isoformat()
+    repo = repo_url(t)
+    contribute = (
+        f": [how to contribute]({repo}/blob/main/CONTRIBUTING.md) says what to include"
+        if repo
+        else ". CONTRIBUTING.md there says what to include"
+    )
     blank = {
         "index.md": f"""# {t.title}
 
@@ -122,7 +144,7 @@ Not settled yet. The first step is working this out.
 
 Nothing yet.
 """,
-        "ahead.md": """# Looking ahead
+        "ahead.md": f"""# Looking ahead
 
 ## What's still open
 
@@ -131,8 +153,7 @@ Everything, for now.
 ## How to contribute
 
 Found something newer, or something we got wrong? Open an issue or a pull request on this
-site's repository. Every source needs a link, a summary in your own words, and its retraction
-status.
+site's repository{contribute}. The site is reviewed every six months.
 
 ## Where this research is used
 
@@ -231,6 +252,8 @@ site is in `research/`, built to {t.site_url}.
 - Where the research stands: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 - The rules it follows: [`RULES.md`](RULES.md).
 - Preview it: `uv run zensical serve`. Check it: `uv run research-kit check`.
+- Found something newer or wrong? See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+- Reviewed every six months: `uv run research-kit review status` says when.
 
 Code is MIT OR Apache-2.0. The research content is CC BY 4.0.
 """

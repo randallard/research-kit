@@ -1,12 +1,17 @@
-{#- The review banner (worklist step 6) and the source facts box. Reads only config.extra and
+{#- The review banner (ADR-0021) and the source facts box. Reads only config.extra and
     page front matter: Zensical's MiniJinja templates can't call Python (ADR-0020). -#}
 {% extends "base.html" %}
 
+{#- The banner shows only once the site is stale (ADR-0021). CI sets `stale` at build time from
+    last_reviewed (`research-kit review stamp`), because a template can't read today's date. -#}
 {% block announce %}
   {%- set r = config.extra.research -%}
-  {%- if r and r.review_banner -%}
-    Last reviewed {{ r.last_reviewed }}. Know something newer?
-    <a href="{{ r.kit }}">See how to contribute</a>.
+  {%- if r and r.review_banner and r.stale -%}
+    {%- set repo = r.repo if r.repo else r.kit -%}
+    Last reviewed {{ r.last_reviewed }}, more than six months ago, so some of this may be out of
+    date. Know something newer?
+    <a href="{{ repo }}/blob/main/CONTRIBUTING.md">How to contribute</a> ·
+    <a href="{{ r.kit }}/blob/main/docs/walkthrough.md">How this research is done</a>
   {%- endif -%}
 {% endblock %}
 

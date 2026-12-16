@@ -58,7 +58,9 @@ extra:
     kind: evidence # evidence | build (ADR-0012); build efforts also need sector.md and security.md
     question: "Replace with the question, in the person's own words."
     last_reviewed: "2026-12-15" # quoted: Zensical rejects a YAML date here; set at each review; the six-month reminder counts from here
-    review_banner: true # show "last reviewed" and the invitation to contribute
+    review_banner: true # show "last reviewed" and the invitation to contribute once the site is stale (ADR-0021)
+    stale: false # leave false: CI sets it at build time (`research-kit review stamp`), six months after last_reviewed
     kit: https://github.com/randallard/research-kit
+    repo: "https://github.com/randallard/research-kit" # this site's repo, for the banner's "how to contribute"; "" falls back to kit
     related: [] # other research sites: - {title: ..., url: ...}
     used_for: [] # where this research is used: - {title: ..., url: ...}

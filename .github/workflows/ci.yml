@@ -19,6 +19,12 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # A weekly build, so a research site's review banner appears once it turns six months stale
+  # with nobody pushing, and external links are re-checked for rot (ADR-0021). Kept enabled by
+  # research-review.yml, since GitHub turns schedules off in a repo idle for 60 days.
+  schedule:
+    - cron: "17 6 * * 1" # 06:17 UTC Mondays
+  workflow_dispatch: {}
 
 permissions:
   contents: read
@@ -224,6 +230,9 @@ jobs:
       - run: uv sync --locked
       - name: content invariants
         run: uv run research-kit check
+      # Sets extra.research.stale in this throwaway checkout only, from last_reviewed (ADR-0021).
+      - name: review banner on or off
+        run: uv run research-kit review stamp
       - name: build (strict)
         run: uv run zensical build --strict
       - name: research.json

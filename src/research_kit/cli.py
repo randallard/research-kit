@@ -7,22 +7,25 @@ import argparse
 import json
 import os
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from pathlib import Path
 from typing import TextIO
 
 from research_kit.clients import Crossref, OpenAlex, PubMed
 from research_kit.config import Settings, describe, load_settings, sources, user_config_path
+from research_kit.core import review
 from research_kit.core.merge import combine, dedupe, rank
 from research_kit.core.model import Record
 from research_kit.core.report import detail_lines, summary_lines, to_dict
 from research_kit.core.site import (
     Page,
     Problem,
+    as_date,
     check_site,
     is_source_page,
     research_json,
+    research_settings,
     source_dois,
 )
 from research_kit.core.text import normalize_doi
@@ -63,7 +66,20 @@ def _parser() -> argparse.ArgumentParser:
     t.add_argument("--question", required=True, help="the question, in the person's own words")
     t.add_argument("--kind", required=True, choices=["evidence", "build"])
     t.add_argument("--site-url", required=True, help="https://<user>.github.io/<repo>/")
+    t.add_argument(
+        "--repo-url",
+        default="",
+        help="https://github.com/<user>/<repo>; worked out from a github.io site URL if left out",
+    )
     t.add_argument("--root", default=".")
+
+    r = sub.add_parser("review", help="the six-month review: is it due, and mark it done")
+    r.add_argument(
+        "action",
+        choices=["status", "stamp", "done"],
+        help="status: when it's due. stamp: set `stale` for this build (CI). done: reviewed today",
+    )
+    r.add_argument("--root", default=".")
 
     sub.add_parser("config", help="show which keys are set and where from (never their values)")
 
@@ -234,6 +250,7 @@ def init_topic_command(args: argparse.Namespace, out: TextIO, err: TextIO) -> in
         kind=str(args.kind),
         site_url=str(args.site_url),
         started=date.today(),
+        repo_url=str(args.repo_url),
     )
     try:
         done = init_topic(Path(str(args.root)), topic)
@@ -242,6 +259,54 @@ def init_topic_command(args: argparse.Namespace, out: TextIO, err: TextIO) -> in
         return 2
     print("\n".join(f"- {line}" for line in done), file=out)
     print("Next: `uv run research-kit check`, then start the research partner.", file=out)
+    return 0
+
+
+def review_command(
+    args: argparse.Namespace, out: TextIO, err: TextIO, env: Mapping[str, str], today: date
+) -> int:
+    """The six-month review (ADR-0021). `status` also writes `stale`, `last` and `due` to
+    $GITHUB_OUTPUT when it is set, for the review workflow."""
+    root = Path(str(args.root))
+    path = root / "mkdocs.yml"
+    try:
+        last = as_date(research_settings(load_config(root)).get("last_reviewed"))
+    except SiteError as e:
+        print(f"error: {e}", file=err)
+        return 2
+    if last is None:
+        print("error: mkdocs.yml has no valid extra.research.last_reviewed", file=err)
+        return 2
+    st = review.status(last, today)
+    text = path.read_text(encoding="utf-8")
+    try:
+        if args.action == "stamp":
+            path.write_text(review.stamp(text, st.stale), encoding="utf-8")
+        elif args.action == "done":
+            path.write_text(review.mark_reviewed(text, today), encoding="utf-8")
+            print(
+                f"Marked reviewed {today.isoformat()}. Commit mkdocs.yml with the review's "
+                + "changes; the next review is due "
+                + f"{review.add_months(today, review.REVIEW_MONTHS).isoformat()}.",
+                file=out,
+            )
+            return 0
+    except TopicError as e:
+        print(f"error: {e}", file=err)
+        return 2
+    state = "due now" if st.stale else "not due yet"
+    print(
+        f"Last reviewed {last.isoformat()} ({st.days_since} days ago). Next review "
+        + f"{st.due.isoformat()}: {state}.",
+        file=out,
+    )
+    github_output = env.get("GITHUB_OUTPUT")
+    if args.action == "status" and github_output:
+        with Path(github_output).open("a", encoding="utf-8") as f:
+            f.write(
+                f"stale={str(st.stale).lower()}\nlast={last.isoformat()}\n"
+                + f"due={st.due.isoformat()}\ndays={st.days_since}\n"
+            )
     return 0
 
 
@@ -270,6 +335,8 @@ def main(
         return pedro(args, out)
     if args.command == "init-topic":
         return init_topic_command(args, out, err)
+    if args.command == "review":
+        return review_command(args, out, err, os.environ, date.today())
     if args.command in ("check", "export"):
         return site_command(args, out, err, transport, settings)
     if args.command == "config":

@@ -111,6 +111,7 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [0018](0018-each-source-records-who-paid-for-it-and-any-conflicts.md) | Each source records who paid for it and any declared conflicts | Accepted |
 | [0019](0019-the-walkthrough-lives-in-research-kit-and-cycle-in-links-to-it.md) | The walkthrough lives in research-kit, and cycle-in's quick start links to it | Accepted |
 | [0020](0020-sites-are-built-with-zensical-from-an-mkdocs-compatible-config.md) | Sites are built with Zensical, from an mkdocs.yml it shares with Material | Accepted |
+| [0021](0021-the-review-banner-shows-only-once-a-site-is-six-months-stale.md) | The review banner shows only once a site is six months stale | Accepted |
 
 ### Inherited standards (from the template; don't edit here)
 

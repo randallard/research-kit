@@ -41,8 +41,9 @@ read. Each research effort gets its own site.
   - decisions;
   - a "looking ahead" page;
   - a `research.json` of findings, which cycle-in reads;
-  - a six-month review reminder, and an optional "last reviewed" banner inviting visitors to
-    contribute.
+  - a six-month review: once a site is stale, an issue opens with the checklist and a banner
+    invites readers to contribute ([ADR-0021](docs/adr/0021-the-review-banner-shows-only-once-a-site-is-six-months-stale.md));
+  - [`CONTRIBUTING.md`](CONTRIBUTING.md) and a pull request template.
 
 ## Starting a research effort
 
@@ -84,10 +85,18 @@ them without printing them.
 `uv run zensical serve` previews it. `uv run research-kit check` checks what a reader trusts:
 every finding cites a source, every source page is complete, and every decision shows its
 evidence. `--online` also checks each DOI against Crossref. `uv run research-kit export` writes
-`research.json`. CI runs all of these, plus the strict build.
+`research.json`. CI runs all of these, plus the strict build, and builds again every week.
+
+`uv run research-kit review status` says when the six-month review is due, and
+`uv run research-kit review done` records one.
 
 Developing: `uv sync`, then `uv run pytest`, `uv run ruff check`, `uv run basedpyright`. Tests
 replay recorded responses and never call the live APIs.
+
+## Contributing
+
+Found newer evidence, a mistake, or a broken link? See [`CONTRIBUTING.md`](CONTRIBUTING.md): an
+issue is enough, and pull requests are welcome.
 
 ## Licence
 

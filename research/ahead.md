@@ -7,8 +7,8 @@ Questions this research didn't settle, and what new evidence would settle them.
 ## How to contribute
 
 Found something newer, or something we got wrong? Open an issue or a pull request on this
-site's repository. Every source needs a link, a summary in your own words, and its retraction
-status. The research rules explain the rest.
+site's repository: [how to contribute](https://github.com/randallard/research-kit/blob/main/CONTRIBUTING.md)
+says what to include. The site is reviewed every six months.
 
 ## Where this research is used
 

@@ -25,6 +25,7 @@ RESEARCH: dict[str, Json] = {
     "question": "Does it work?",
     "last_reviewed": "2026-12-01",
     "review_banner": True,
+    "stale": False,
 }
 CONFIG: Mapping[str, Json] = {"site_name": "Research: test", "extra": {"research": RESEARCH}}
 SOURCE: dict[str, Json] = {
@@ -124,7 +125,14 @@ def test_a_build_effort_needs_sector_and_security_pages() -> None:
 def test_settings_are_checked() -> None:
     research = {"kind": "opinion", "question": "", "last_reviewed": "soon", "related": "x"}
     problems = " ".join(site(config={"extra": {"research": research}}))
-    for expected in ("kind must be", "question is empty", "last_reviewed", "review_banner", "list"):
+    for expected in (
+        "kind must be",
+        "question is empty",
+        "last_reviewed",
+        "review_banner",
+        "stale",
+        "list",
+    ):
         assert expected in problems
 
 

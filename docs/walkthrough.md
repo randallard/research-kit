@@ -88,7 +88,8 @@ uv sync
 
 Then open Claude Code in it and say what you want to research. The research partner sets the
 repo up with you. Underneath, it runs `research-kit init-topic`, which:
-- sets the title, the question, the kind of effort (evidence or build) and the site address;
+- sets the title, the question, the kind of effort (evidence or build), the site address and
+  the repo's address;
 - replaces the example research with blank pages;
 - removes research-kit's own build history;
 - starts the ledger, `docs/PROGRESS.md`, which is where the research stands.
@@ -117,3 +118,17 @@ ledger, so the next session picks up where you left off.
 
 Before you push, preview the site with `uv run zensical serve`, and check it with
 `uv run research-kit check`.
+
+## 4. Keep it current: the six-month review
+
+Research goes stale. Six months after the last review:
+- **an issue opens** on the repo with the review checklist;
+- **the site shows a banner** saying when it was last reviewed, inviting readers to contribute.
+
+Do the review with the research partner ("let's do the six-month review"), or by hand from the
+issue. When it's done, run `uv run research-kit review done` and commit. The issue closes
+itself, and the banner comes down with the next build. `uv run research-kit review status` says
+when the next one is due.
+
+Readers can help in between: `CONTRIBUTING.md` tells them how to send newer evidence or a
+correction as an issue or a pull request.

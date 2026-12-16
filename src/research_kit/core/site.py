@@ -150,6 +150,11 @@ def check_settings(config: Mapping[str, Json], today: date) -> list[Problem]:
         problems.append(Problem(where, "last_reviewed is in the future"))
     if not isinstance(r.get("review_banner"), bool):
         problems.append(Problem(where, "review_banner must be true or false"))
+    if not isinstance(r.get("stale"), bool):
+        problems.append(Problem(where, "stale must be true or false (CI sets it; ADR-0021)"))
+    repo = r.get("repo")
+    if repo is not None and repo != "" and not str(repo).startswith("https://"):
+        problems.append(Problem(where, "repo must be an https URL, or empty"))
     for key in ("related", "used_for"):
         value = r.get(key)
         if value is not None and not _is_list(value):

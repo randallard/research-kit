@@ -15,16 +15,22 @@ search scripts (`search`, `paper`, `pedro`) and the `python fast gates` CI job: 
 (Hypothesis properties, recorded responses), with ruff and basedpyright strict clean. See
 journal `2026-12-15-3`.
 
-**Steps 4 and 5 are done and uncommitted until Ryan reviews them** (journal `-4`, `-5`).
+**Steps 4 and 5 are done:** reviewed by Ryan, committed (`213ecfe`), and green in CI,
+including the new `research site` job (journal `-4`, `-5`).
 - **Step 4:** the site skeleton on Zensical (ADR-0020), `check`, `--online`, `export`, lychee
   and axe, all in the `research site` CI job.
 - **Step 5:** the `research-partner` skill and `research-kit init-topic`. It turns a fresh copy
   of the template into a topic repo, with the ledger as its `docs/PROGRESS.md`.
 
-56 tests pass. axe finds no violations.
+**Step 6 is done and uncommitted until Ryan reviews it** (journal `-6`, ADR-0021): the banner
+shows only once a site is six months stale, `research-kit review status|stamp|done`, a weekly
+CI build, `research-review.yml` (the issue, plus keeping the schedules enabled),
+`CONTRIBUTING.md` and the PR template. 65 tests pass. axe finds no violations with the banner
+showing.
 
-**Next:** Ryan reviews and commits. Then step 6 (the six-month review issue, CONTRIBUTING, the
-PR template), or go straight to step 7, the first project, to test the skill for real.
+**Next:** Ryan reviews and commits step 6. Then step 7, the first project, which tests the
+skill for real. The scheduled workflows can only be seen working on GitHub: trigger
+`research review` by hand (`gh workflow run research-review.yml`) in the first topic repo.
 
 ## Architecture
 
@@ -98,20 +104,19 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
    - `research.json`;
    - `last_reviewed`;
    - `extra.related`.
-5. ~~**The `research-partner` skill**~~. First version 2026-12-15, awaiting review (journal `-5`):
+5. ~~**The `research-partner` skill**~~. First version 2026-12-15, committed `213ecfe` (journal `-5`):
    - the three ways in;
    - the loop;
    - the interview rule;
    - a ledger per topic, so sessions can resume.
-6. **Review:**
-   - a scheduled Action opens an issue after six months;
-   - an optional banner shows the last review date, with links to the tools, the training and
-     the PR process. **It shows only when a site is stale** (Ryan, 2026-12-15): the six-month
-     Action sets `review_banner: true` when it opens the issue, and finishing a review sets it
-     back to `false` with a new `last_reviewed`. Static HTML, no JavaScript; Zensical's
-     templates can't read today's date, so the build can't decide this itself. Until step 6
-     is built, the banner shows whenever `review_banner` is true, as it is in the example.
-     Record it in an ADR when built;
+6. ~~**Review**~~. Built 2026-12-15, awaiting review (journal `-6`,
+   [ADR-0021](adr/0021-the-review-banner-shows-only-once-a-site-is-six-months-stale.md)):
+   - a weekly Action opens an issue once a site is six months past `last_reviewed`, bumps it
+     monthly, and closes it after `research-kit review done`;
+   - the banner shows only on a stale site, with links to CONTRIBUTING and the walkthrough. CI
+     decides at build time (`research-kit review stamp`) and builds weekly. Ryan chose "the
+     Action commits the flag"; building it showed a bot commit wouldn't rebuild the site, so
+     ADR-0021 records the change;
    - `CONTRIBUTING.md` and a PR template.
 7. **The first project, by the skill.** The candidates:
    - "a way to do good research and compile it in a public, useful, easy-to-read website";

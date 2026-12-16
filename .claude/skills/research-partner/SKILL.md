@@ -31,7 +31,9 @@ the person first:
 - **title:** short, for the site name, e.g. "Flexibility";
 - **question:** in the person's own words. Don't polish it; defining it is the first step;
 - **kind:** `evidence` (what's true) or `build` (how to make something). See ADR-0012;
-- **site URL:** `https://<their GitHub user>.github.io/<repo name>/`.
+- **site URL:** `https://<their GitHub user>.github.io/<repo name>/`. The repo's own address,
+  which the review banner links to, is worked out from it. For any other site address, also pass
+  `--repo-url https://github.com/<user>/<repo>`.
 
 ```bash
 uv run research-kit init-topic --title "..." --question "..." --kind evidence --site-url https://...
@@ -143,6 +145,21 @@ citation (rule 9), stated no more strongly than its strongest source (rule 10):
   `~/.config/research-kit/env`, set by the person.
 - **Every citation is verified** by `paper`, or by fetching and matching it, before it's
   written down. You can be wrong about a reference; the lookup can't be.
+
+## The six-month review
+
+When the person says they're doing the review, or a `research-review` issue is open, work its
+checklist (`.github/research-review-issue.md`) with them, using the loop's verify and correct
+steps:
+1. `uv run research-kit review status` says when it was last reviewed.
+2. Search again, from the last review's year. Present anything stronger or newer as candidates.
+3. `uv run research-kit check --online` re-checks every DOI for retractions.
+4. Go through each finding and decision with the person: does it still follow from its sources?
+   Changes are theirs to agree, as always.
+5. Look at open issues and pull requests for contributed sources, and verify each one like any
+   other.
+6. When they agree it's done, run `uv run research-kit review done`, and log it in the ledger. A
+   review that found nothing new still counts.
 
 ## Ending a session
 
