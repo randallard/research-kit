@@ -4,11 +4,38 @@ This is the walkthrough for researching a topic and publishing it as a site
 ([ADR-0019](adr/0019-the-walkthrough-lives-in-research-kit-and-cycle-in-links-to-it.md)). It
 grows as the tools do. Only the sections marked ready describe something that works today.
 
+> **New and still being verified.** These steps are being tried end to end right now, with the
+> first research site. If a step doesn't work as written, [open an issue](https://github.com/randallard/research-kit/issues):
+> issues and pull requests are welcome.
+
+0. [Where this fits](#0-where-this-fits): cycle-in, your public site, and research sites.
 1. [Get your keys](#1-get-your-keys): once per computer. **Ready.**
 2. [Start a research repo](#2-start-a-research-repo): once per topic. **Ready.**
 3. [Work it through with the research partner](#3-work-it-through-with-the-research-partner).
    **Ready, first version.**
-4. Publish, review and contribute. *Written with the review tools (step 6).*
+4. [Keep it current](#4-keep-it-current-the-six-month-review): the six-month review. **Ready.**
+5. [Publish it](#5-publish-it): turn on GitHub Pages. **Ready.**
+6. [On another computer](#6-on-another-computer): pick up where you left off. **Ready.**
+
+## 0. Where this fits
+
+Three projects work together. You can use any one of them alone.
+
+| | What it is | Where you start |
+|---|---|---|
+| **[cycle-in](https://github.com/randallard/cycle-in)** | An app for what to practise or revisit now: skills, efforts and their tasks. It runs in your browser and keeps your data there. | [Use it](https://randallard.github.io/cycle-in/): its QuickStart, then **What next?** |
+| **[cycle-in-site](https://github.com/randallard/cycle-in-site)** | A template for your own public site of posts, on GitHub Pages. | cycle-in's **What next? → Start your public site**, or "Use this template" |
+| **research-kit** (here) | A template for researching one topic well and publishing it as a site of findings, sources and decisions. | This walkthrough |
+
+A typical path for a newcomer:
+1. **In cycle-in,** take the QuickStart, then **What next? → Start an effort**, for example
+   "get more flexible".
+2. **Research the effort** here: sections 1 to 5 below. The research ends in decisions, and each
+   decision proposes skills and tasks.
+3. **Back in cycle-in,** add those skills and tasks under the effort, and practise them. (Later,
+   cycle-in will read them from the research site's `research.json` itself.)
+4. **On your public site,** post about it and link to the research site. In the research site's
+   `mkdocs.yml`, list the post under `used_for`, so readers can go both ways.
 
 ## 1. Get your keys
 
@@ -132,3 +159,38 @@ when the next one is due.
 
 Readers can help in between: `CONTRIBUTING.md` tells them how to send newer evidence or a
 correction as an issue or a pull request.
+
+## 5. Publish it
+
+The site deploys from CI whenever you push to `main`, once you turn it on. GitHub Pages on a free
+account needs the repo to be **public**.
+
+1. In the repo on GitHub: **Settings → Pages → Source: GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → Variables:** add `DEPLOY_PAGES` with the value
+   `true`.
+3. Push. CI checks everything first (the content, every DOI, links, accessibility), then
+   deploys to the `site_url` in `mkdocs.yml`, `https://<you>.github.io/<repo>/`.
+
+Or from a terminal, with the [GitHub CLI](https://cli.github.com/):
+
+```bash
+gh api -X POST repos/<you>/<repo>/pages -f build_type=workflow
+gh variable set DEPLOY_PAGES --body true
+```
+
+Until you're ready to publish, `uv run zensical serve` previews it at http://localhost:8000.
+
+## 6. On another computer
+
+Everything you need is in the repo, except your keys:
+
+```bash
+gh repo clone <you>/research-<topic>
+cd research-<topic>
+uv sync
+uv run research-kit config    # which keys this computer has; see section 1 for any missing
+```
+
+Then open Claude Code and say "let's carry on". The research partner reads the ledger,
+`docs/PROGRESS.md`, and picks up where the last session left off. Commit and push at the end of
+each session, so the other computer has it.

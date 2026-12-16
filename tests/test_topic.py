@@ -29,7 +29,7 @@ TOPIC = Topic(
 def copy_template(tmp_path: Path) -> Path:
     root = tmp_path / "research-flexibility"
     root.mkdir()
-    for name in ("mkdocs.yml", "README.md", "RULES.md"):
+    for name in ("mkdocs.yml", "README.md", "RULES.md", "CLAUDE.md"):
         shutil.copy(ROOT / name, root / name)
     for folder in ("research", "snippets", "overrides", "docs"):
         shutil.copytree(ROOT / folder, root / folder)
@@ -47,6 +47,10 @@ def test_init_topic_makes_a_blank_site_that_passes(tmp_path: Path) -> None:
     assert research.get("repo") == "https://github.com/example/research-flexibility"
     assert research.get("stale") is False
     assert not list((root / "research" / "sources").glob("lin-*.md"))
+    claude = (root / "CLAUDE.md").read_text(encoding="utf-8")
+    assert claude.startswith("# Research: Flexibility")
+    assert "research-partner" in claude
+    assert "# Project instructions" in claude  # research-kit's conventions are kept below
 
 
 def test_init_topic_sheds_research_kits_story_but_keeps_its_rules(tmp_path: Path) -> None:

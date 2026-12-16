@@ -6,8 +6,14 @@
     last_reviewed (`research-kit review stamp`), because a template can't read today's date. -#}
 {% block announce %}
   {%- set r = config.extra.research -%}
+  {%- set repo = (r.repo if r.repo else r.kit) if r else "" -%}
+  {#- An optional standing notice, e.g. while the system is still being verified. -#}
+  {%- if r and r.notice -%}
+    {{ r.notice }}
+    <a href="{{ repo }}/blob/main/CONTRIBUTING.md">Issues and pull requests are welcome</a>.
+  {%- endif -%}
+  {%- if r and r.notice and r.review_banner and r.stale %}<br>{% endif -%}
   {%- if r and r.review_banner and r.stale -%}
-    {%- set repo = r.repo if r.repo else r.kit -%}
     Last reviewed {{ r.last_reviewed }}, more than six months ago, so some of this may be out of
     date. Know something newer?
     <a href="{{ repo }}/blob/main/CONTRIBUTING.md">How to contribute</a> ·

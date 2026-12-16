@@ -8,6 +8,7 @@ from research_kit.core.topic import (
     REMOVE_GLOBS,
     Topic,
     TopicError,
+    claude_md_head,
     configure_mkdocs,
     ledger,
     pages,
@@ -82,4 +83,9 @@ def init_topic(root: Path, topic: Topic) -> list[str]:
     progress.write_text(ledger(topic), encoding="utf-8")
     (root / "README.md").write_text(readme(topic), encoding="utf-8")
     done.append("wrote the ledger (docs/PROGRESS.md) and README.md")
+
+    claude = root / "CLAUDE.md"
+    kept = claude.read_text(encoding="utf-8") if claude.is_file() else ""
+    claude.write_text(claude_md_head(topic) + kept, encoding="utf-8")
+    done.append("put the research partner at the top of CLAUDE.md")
     return done

@@ -152,6 +152,8 @@ def check_settings(config: Mapping[str, Json], today: date) -> list[Problem]:
         problems.append(Problem(where, "review_banner must be true or false"))
     if not isinstance(r.get("stale"), bool):
         problems.append(Problem(where, "stale must be true or false (CI sets it; ADR-0021)"))
+    if r.get("notice") is not None and not isinstance(r.get("notice"), str):
+        problems.append(Problem(where, "notice must be text, or empty"))
     repo = r.get("repo")
     if repo is not None and repo != "" and not str(repo).startswith("https://"):
         problems.append(Problem(where, "repo must be an https URL, or empty"))

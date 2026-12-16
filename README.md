@@ -1,5 +1,8 @@
 # research-kit
 
+> **New and still being verified.** research-kit and its first research site are being tried
+> end to end right now, so expect rough edges. [Issues and pull requests are welcome](CONTRIBUTING.md).
+
 Tools for doing research well and publishing it as a public website that is useful and easy to
 read. Each research effort gets its own site.
 

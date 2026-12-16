@@ -1,36 +1,38 @@
 # Progress & Status
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 ## Status / next
 
-**Status:** scaffolded and committed (`f48485b`). Marked as a GitHub template repo. CI is
-green. There's no home copy yet: `gr create` couldn't reach the home server.  The repo was created from `cr-ci-cd-rust-typescript-template`, and the
-new-project interview ran on 2026-12-15. Its answers are ADRs 0001–0010. Nothing is built: no
-skill, rules, scripts, site skeleton or Python CI. The repo is private on GitHub until there is
-something worth showing.
+**Status (2026-12-16): public on GitHub, and a template repo.** Steps 1 to 6 are done. Step 7
+has started: the first topic repo, [research-flexibility](https://github.com/randallard/research-flexibility),
+is set up and public, with its site on Pages. There's still no home copy: `gr create` couldn't
+reach the home server (try `gr create` again).
 
-**Step 3 is done:** reviewed by Ryan and committed. It holds the
-search scripts (`search`, `paper`, `pedro`) and the `python fast gates` CI job: 31 tests
-(Hypothesis properties, recorded responses), with ruff and basedpyright strict clean. See
-journal `2026-12-15-3`.
+Before going public, history was rewritten to remove a copyrighted abstract from one old test
+fixture, so **every commit id changed**. Journal `2026-12-16-1` maps old ids to new.
 
-**Steps 4 and 5 are done:** reviewed by Ryan, committed (`213ecfe`), and green in CI,
-including the new `research site` job (journal `-4`, `-5`).
-- **Step 4:** the site skeleton on Zensical (ADR-0020), `check`, `--online`, `export`, lychee
-  and axe, all in the `research site` CI job.
-- **Step 5:** the `research-partner` skill and `research-kit init-topic`. It turns a fresh copy
-  of the template into a topic repo, with the ledger as its `docs/PROGRESS.md`.
+- **Steps 1 to 3:** scaffolding, the research rules, and the search scripts (`search`,
+  `paper`, `pedro`, `config`).
+- **Steps 4 and 5** (`f2942f9`): the site on Zensical (ADR-0020), `check`, `--online`,
+  `export`, lychee and axe in CI, `init-topic`, and the research-partner skill.
+- **Step 6** (`f73cca6`, `42ccc90`; ADR-0021): the banner once a site is six months stale,
+  `research-kit review`, a weekly CI build, `research-review.yml`, CONTRIBUTING, the PR template.
+- **2026-12-16:** a standing "new and still being verified" notice on every page, the README
+  and the walkthrough; walkthrough sections 0 (how the three projects fit), 5 (publish) and 6
+  (on another computer); `init-topic` writes a research section atop `CLAUDE.md`.
 
-**Step 6 is done and uncommitted until Ryan reviews it** (journal `-6`, ADR-0021): the banner
-shows only once a site is six months stale, `research-kit review status|stamp|done`, a weekly
-CI build, `research-review.yml` (the issue, plus keeping the schedules enabled),
-`CONTRIBUTING.md` and the PR template. 65 tests pass. axe finds no violations with the banner
-showing.
+65 tests pass. axe finds no violations.
 
-**Next:** Ryan reviews and commits step 6. Then step 7, the first project, which tests the
-skill for real. The scheduled workflows can only be seen working on GitHub: trigger
-`research review` by hand (`gh workflow run research-review.yml`) in the first topic repo.
+**Next:** step 7 continues in research-flexibility. Its first session is at Define, waiting
+on Ryan's answers. Ryan is testing the flow from a fresh computer: walkthrough section 6, then
+"let's carry on". Collect what goes wrong as research-kit issues.
+
+**Kit lessons from step 7 so far:** (1) a topic's `CLAUDE.md` said nothing about research:
+fixed. (2) A new repo's first CI failed on a link to a private repo: gone now it's public.
+(3) A topic repo copies research-kit's code at creation, and later kit changes don't reach it.
+The notice and CLAUDE.md change were copied into research-flexibility by hand. This is the
+template-propagation problem: decide how topic repos take kit updates (step 9 or later).
 
 ## Architecture
 
@@ -104,7 +106,7 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
    - `research.json`;
    - `last_reviewed`;
    - `extra.related`.
-5. ~~**The `research-partner` skill**~~. First version 2026-12-15, committed `213ecfe` (journal `-5`):
+5. ~~**The `research-partner` skill**~~. First version 2026-12-15, committed `f2942f9` (journal `-5`):
    - the three ways in;
    - the loop;
    - the interview rule;
@@ -135,7 +137,7 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
   `P1D` in the lock.
 - ~~Whether OpenAlex asks for an API key~~. It has since 2026-02-13: `OPENALEX_API_KEY`, local.
 - When to make the repo public: after the first project, or once the skeleton works.
-  - Ryan, 2026-12-15: wait. **Before going public**, decide whether to rewrite `61650b3`: its
+  - Ryan, 2026-12-15: wait. **Before going public**, decide whether to rewrite `d0b2aaf`: its
     two fixtures still hold a paper's abstract (stripped since, ADR-0016). Rewriting it means a
     force-push and needs Ryan's OK. The commit emails are already public via cycle-in.
 - The shape of `research.json`, worked out with cycle-in.
@@ -146,13 +148,13 @@ _History accretes below, oldest first. See [`journal/`](journal/README.md) for t
 
 - 2026-12-15: created from the template. The new-project interview's answers are ADRs 0001–0010.
 - 2026-12-15 (later): ADRs 0011–0014 added, and ADR-0004 gained the Pages limits. See the journal's `-2` entry.
-- 2026-12-15: scaffolding committed (`f48485b`), template flag on. Research rules drafted: `RULES.md` and ADRs 0015–0018 (Proposed).
+- 2026-12-15: scaffolding committed (`ffa82be`), template flag on. Research rules drafted: `RULES.md` and ADRs 0015–0018 (Proposed).
 - 2026-12-15: rules accepted. ADR-0019 proposed: the walkthrough lives here, and cycle-in links to it.
 - 2026-12-15: step 3 written (search scripts and the Python CI job), awaiting Ryan's review. Both open API questions are answered. See journal `-3`.
 - 2026-12-15: step 3 reviewed and committed. ADR-0019 accepted.
-- 2026-12-15: CI on `61650b3`: the Python job is green. The OSV scan is clean but went red on the SARIF upload (no code scanning on a private repo); fixed in the next commit.
+- 2026-12-15: CI on `d0b2aaf`: the Python job is green. The OSV scan is clean but went red on the SARIF upload (no code scanning on a private repo); fixed in the next commit.
 - 2026-12-15: keys are stored once per computer in `~/.config/research-kit/env`. `research-kit config` shows where each comes from. The walkthrough is started with its "Get your keys" section.
 - 2026-12-15: abstracts stripped from the fixtures (ADR-0016). Going public deferred (see Open questions).
-- 2026-12-15: CI green on `612ad5b`. Ryan chose Zensical over Material (ADR-0020). Site skeleton, content checks and the site CI job built, awaiting review. See journal `-4`.
+- 2026-12-15: CI green on `1c73934`. Ryan chose Zensical over Material (ADR-0020). Site skeleton, content checks and the site CI job built, awaiting review. See journal `-4`.
 - 2026-12-15: step 4 finished: lychee and axe in CI. axe caught a contrast failure in the theme, now fixed. Awaiting review.
 - 2026-12-15: step 5's first version: the research-partner skill and `init-topic`. Awaiting review.

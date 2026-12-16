@@ -61,6 +61,8 @@ extra:
     review_banner: true # show "last reviewed" and the invitation to contribute once the site is stale (ADR-0021)
     stale: false # leave false: CI sets it at build time (`research-kit review stamp`), six months after last_reviewed
     kit: https://github.com/randallard/research-kit
+    # A standing notice on every page, followed by "Issues and pull requests are welcome"; "" for none.
+    notice: "This site and research-kit, the system behind it, are new and still being verified."
     repo: "https://github.com/randallard/research-kit" # this site's repo, for the banner's "how to contribute"; "" falls back to kit
     related: [] # other research sites: - {title: ..., url: ...}
     used_for: [] # where this research is used: - {title: ..., url: ...}

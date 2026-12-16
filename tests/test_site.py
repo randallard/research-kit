@@ -123,7 +123,13 @@ def test_a_build_effort_needs_sector_and_security_pages() -> None:
 
 
 def test_settings_are_checked() -> None:
-    research = {"kind": "opinion", "question": "", "last_reviewed": "soon", "related": "x"}
+    research = {
+        "kind": "opinion",
+        "question": "",
+        "last_reviewed": "soon",
+        "related": "x",
+        "notice": ["not", "text"],
+    }
     problems = " ".join(site(config={"extra": {"research": research}}))
     for expected in (
         "kind must be",
@@ -131,6 +137,7 @@ def test_settings_are_checked() -> None:
         "last_reviewed",
         "review_banner",
         "stale",
+        "notice",
         "list",
     ):
         assert expected in problems

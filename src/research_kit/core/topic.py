@@ -239,6 +239,26 @@ _Append-only, newest last._
 """
 
 
+def claude_md_head(t: Topic) -> str:
+    """What a topic repo's CLAUDE.md says first, above research-kit's code conventions, so a new
+    session knows this is research and starts the research partner."""
+    t = cleaned(t)
+    validate(t)
+    return f"""# Research: {t.title}
+
+**This repo is one research effort, made from research-kit.** For any research work, use the
+`research-partner` skill (`.claude/skills/research-partner/SKILL.md`): it starts by reading
+`RULES.md` and the ledger, `docs/PROGRESS.md`, and carries on from there. "Let's carry on" is
+enough to resume.
+
+The rest of this file is research-kit's conventions for the code in `src/`, which a research
+session rarely needs.
+
+---
+
+"""
+
+
 def readme(t: Topic) -> str:
     t = cleaned(t)
     validate(t)
@@ -249,6 +269,8 @@ def readme(t: Topic) -> str:
 A research site, made with [research-kit](https://github.com/randallard/research-kit). The
 site is in `research/`, built to {t.site_url}.
 
+- How this works, and how to carry on from another computer: research-kit's
+  [walkthrough](https://github.com/randallard/research-kit/blob/main/docs/walkthrough.md).
 - Where the research stands: [`docs/PROGRESS.md`](docs/PROGRESS.md).
 - The rules it follows: [`RULES.md`](RULES.md).
 - Preview it: `uv run zensical serve`. Check it: `uv run research-kit check`.
