@@ -48,3 +48,13 @@ Earlier journal entries cite the old ids (they're append-only, so they stay as w
 
 ruff, basedpyright (0 errors), 65 tests, `research-kit check`, the strict build, and axe with
 the notice alone and with the notice and stale banner together (0 violations).
+
+## Later: research-kit's tests in a topic repo
+
+Running the inherited tests in research-flexibility found four failures, so its CI would have
+gone red: the skeleton test pinned today as 2026-12-15 (the topic was set up on the 16th), and
+three `init-topic` tests copy research-kit's unprepared state, which a topic repo no longer has.
+The skeleton test now uses the real date and checks whichever site the repo holds. The three
+skip in a topic repo, with the reason given. All of research-kit's code, tests, template and CI
+were copied into research-flexibility by hand: a topic repo doesn't receive kit updates by
+itself yet (PROGRESS, kit lesson 3).

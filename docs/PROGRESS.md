@@ -28,7 +28,7 @@ fixture, so **every commit id changed**. Journal `2026-12-16-1` maps old ids to 
 on Ryan's answers. Ryan is testing the flow from a fresh computer: walkthrough section 6, then
 "let's carry on". Collect what goes wrong as research-kit issues.
 
-**Kit lessons from step 7 so far:** (1) a topic's `CLAUDE.md` said nothing about research:
+**Kit lessons from step 7 so far:** (0) research-kit's own tests failed in a topic repo: fixed (journal `2026-12-16-1`). (1) a topic's `CLAUDE.md` said nothing about research:
 fixed. (2) A new repo's first CI failed on a link to a private repo: gone now it's public.
 (3) A topic repo copies research-kit's code at creation, and later kit changes don't reach it.
 The notice and CLAUDE.md change were copied into research-flexibility by hand. This is the
