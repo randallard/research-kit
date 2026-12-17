@@ -33,6 +33,11 @@
       "rangeStrategy": "replace"
     },
     {
+      "description": "ADR-1029: the Python line lives in .python-version and the requires-python floor. Both move together, by hand, once the new line's .1 is out and the lock resolves with wheels only. setup-uv and uv's interpreter downloads still bring patch releases.",
+      "matchDepNames": ["python"],
+      "enabled": false
+    },
+    {
       "description": "ADR-1023: routine updates merge themselves once every check passes and the age gate clears. Majors, and minors of 0.x packages, stay manual. Only enable this where main requires the CI checks; with no required checks, Renovate can merge before CI has run.",
       "matchUpdateTypes": ["minor", "patch"],
       "matchCurrentVersion": "!/^v?0\\./",

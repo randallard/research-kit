@@ -1,5 +1,5 @@
 # ADR-0002: Rigor tier: provable-lite, in its Python form
-- Status: Accepted
+- Status: Superseded by [ADR-0022](0022-the-inherited-python-standard-replaces-this-projects-own.md)
 - Date: 2026-12-15
 - Deciders: Ryan Khetlyr (interview at project start, with Claude)
 

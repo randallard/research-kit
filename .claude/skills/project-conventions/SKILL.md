@@ -54,13 +54,17 @@ screen's state, the layers are wrong for that pair: decide a shared store in an 
 
 A ladder, not a label ([ADR-1002](../../../docs/adr/1002-provable-is-a-four-rung-ladder.md)). Each rung is checked by a machine, not remembered by a reviewer:
 
-1. **Memory safety by construction**: the compiler, and `#![forbid(unsafe_code)]`.
+1. **Memory safety by construction**: the compiler, and `#![forbid(unsafe_code)]`; for TS and
+   Python, the runtime.
 2. **Illegal states unrepresentable**: newtypes, enums and discriminated unions, no null, exhaustive matches.
-3. **Properties hold across generated inputs**: `proptest` / `fast-check` on the pure core.
+3. **Properties hold across generated inputs**: `proptest` / `fast-check` / Hypothesis on the pure core.
 4. **Properties proven**: Kani (bounded) on the core; Verus (unbounded) for named invariants.
 
-Tiers: **provable-lite** = rungs 1–3 (TS); **provable** = 1–4 with Kani (Rust); **provable+** =
+Tiers: **provable-lite** = rungs 1–3 (TS, Python); **provable** = 1–4 with Kani (Rust); **provable+** =
 adds Verus for named invariants ([ADR-1003](../../../docs/adr/1003-provable-plus-tier-verus-for-named-invariants.md)).
+A counterexample search, however clever (CrossHair, fuzzing), is rung 3, never rung 4: only a
+tool that proves the property for every input in scope climbs the ladder
+([ADR-1034](../../../docs/adr/1034-provable-lite-has-a-python-form.md)).
 
 A project claims the highest rung its CI actually enforces, and no higher. Properties and proofs
 cover the core; the shell gets integration tests. "Provable" is a claim about code, never a
@@ -118,6 +122,42 @@ and zero warnings ([ADR-1011](../../../docs/adr/1011-typescript-strictness-bar.m
   tier ([ADR-1015](../../../docs/adr/1015-logic-beyond-provable-lite-moves-to-a-rust-core.md)).
   Don't bolt rigor tooling onto TS instead.
 
+**Python** ([ADR-1026](../../../docs/adr/1026-python-is-a-supported-language-run-through-uv.md)): chosen
+when its ecosystem is the reason, and always through **uv**: one `pyproject.toml`, a committed
+`uv.lock`, `uv run` for everything. The tier is provable-lite
+([ADR-1034](../../../docs/adr/1034-provable-lite-has-a-python-form.md)).
+
+- **Types**: basedpyright, `typeCheckingMode = "strict"`, plus `reportUnnecessaryTypeIgnoreComment
+  = "error"` and `enableTypeIgnoreComments = false`, so a suppression names its rule
+  (`# pyright: ignore[reportX]`). **Lint**: ruff with at least `E F W I B UP SIM RUF S PT` (`S101`
+  in tests only). **Format**: `ruff format --check`. All blocking, zero warnings
+  ([ADR-1027](../../../docs/adr/1027-python-strictness-bar-basedpyright-strict-and-ruff.md)). Relaxing
+  any of it takes a project ADR. Strict catches unannotated code and non-exhaustive `match`; it
+  does **not** catch an explicit `Any`.
+- **Not ty yet.** Astral's ty (stable since 2026-12-01) is fast but has no equivalent of strict's
+  missing-annotation and unknown-type reports, and its minors still carry breaking changes. The
+  stance review watches both exit conditions.
+- **Opt-in extras, decided at project start**: an `Any` registry (basedpyright `reportAny` and
+  `reportExplicitAny` as errors, each remaining `Any` justified and listed in
+  `docs/any-registry.md`) and axe checks for anything that renders pages. Every project records
+  yes or no ([ADR-1028](../../../docs/adr/1028-python-strictness-extras-offered-at-project-start.md)).
+- **The Python line**: `.python-version` holds the minor (today `3.15`), `requires-python` is `>=`
+  it, and ruff and basedpyright infer from those, so leave their version settings unset. Both move
+  together, by hand
+  ([ADR-1029](../../../docs/adr/1029-python-line-requires-python-and-python-version-move-together.md)).
+- **Rung 2 in Python**: frozen dataclasses, `Enum` and `Literal` over bare strings, `NewType` for
+  ids, and `match` with `assert_never` in the default arm. Parsed JSON gets a `TypedDict` or a
+  validating constructor at the shell's edge, so `Any` stops there. No `ctypes`, `cffi` or C
+  extension of our own in the core.
+- **Hypothesis** on the pure core, asserting real invariants. Under `CI=true` its built-in `ci`
+  profile loads (derandomized, no example database, no deadline), so don't register a competing one.
+  CrossHair as a Hypothesis backend is a welcome stronger search, still rung 3. HypoFuzz runs
+  scheduled, never as a gate.
+- No formal proof. Logic that needs one moves into a **Rust crate** held to the Rust tier, called
+  as a separate program (JSON over stdin and stdout, preferred) or as a PyO3 extension whose bindings
+  live in their own crate, never in the core
+  ([ADR-1035](../../../docs/adr/1035-python-logic-beyond-provable-lite-moves-to-a-rust-core.md)).
+
 ## ADRs
 
 Full conventions: `docs/adr/README.md`. The two that get violated most:
@@ -154,7 +194,9 @@ clicking are common enough that this is a standing rule, not a suggestion.
 
 **Run what CI runs, not a hand-rolled approximation of it.** `pnpm build` is `tsc -b && vite
 build`; typechecking by hand with `tsc --noEmit` is a different command that can pass while
-the gate fails.
+the gate fails. In Python that's `uv sync --locked`, then `uv run ruff check`, `uv run ruff
+format --check`, `uv run basedpyright` and `uv run pytest`. A plain `pyright` or `python -m pytest`
+outside uv uses a different environment.
 
 **And before accepting that a gate can't be run locally, try to run it.** A reusable workflow
 can't be invoked from a checkout — but the *tool* it wraps usually can, and the tool is what
@@ -223,12 +265,17 @@ Two honest caveats:
 ## Supply chain
 
 - Lockfile committed; CI installs frozen. Cargo runs `--locked` in CI ([ADR-1006](../../../docs/adr/1006-cargo-runs-locked-in-ci.md)).
+  uv runs `uv sync --locked`, never `--frozen`, which skips the check that the lock matches
+  `pyproject.toml` ([ADR-1030](../../../docs/adr/1030-uv-installs-locked-and-new-releases-wait-one-day.md)).
 - Install scripts blocked by default; exceptions individually reviewed, never blanket-allowed.
 - Age-gate new releases at the **package manager** level, not just the update bot. A bot
   setting paces the bot's PRs and does nothing for a manual add. One day on both sides: pnpm
   `minimumReleaseAge: 1440`, and Cargo `[registry] global-min-publish-age = "1 day"` in
   `.cargo/config.toml`, which is native from Rust 1.100 and inert with a warning before that
   ([ADR-1007](../../../docs/adr/1007-one-day-crate-cooldown-via-cargo-min-publish-age.md)).
+  Python: `[tool.uv] exclude-newer = "1 day"`, which uv records in `uv.lock` as
+  `exclude-newer-span = "P1D"`, plus `required-version` for uv itself and an exact uv pin in CI
+  ([ADR-1030](../../../docs/adr/1030-uv-installs-locked-and-new-releases-wait-one-day.md)).
 - pnpm's supply-chain settings (`minimumReleaseAge`, `trustPolicy: no-downgrade`,
   `blockExoticSubdeps`, the build allowlist) are **set explicitly** even where they match the
   defaults, and a new pnpm *major* is evaluated in a stance review before `packageManager` moves
@@ -239,6 +286,11 @@ Two honest caveats:
   workstation with credentials. Read the `build.rs` and proc-macros of every new *direct*
   dependency, and put known-bad names in `deny.toml`'s `[bans]` `deny` list
   ([ADR-1008](../../../docs/adr/1008-build-scripts-are-the-rust-attack-surface.md)).
+- **Python's install-script equivalent is building a source distribution.** `[tool.uv]
+  no-build = true`, so only wheels install (the project itself still builds). uv has no
+  per-package allow under `no-build`, so a wheel-less dependency needs a project ADR that turns it
+  off and adds a CI check naming the only packages allowed to lack wheels
+  ([ADR-1031](../../../docs/adr/1031-source-builds-are-the-python-attack-surface.md)).
 - Third-party CI actions pinned to full-length commit SHAs, not tags. Tags are mutable.
 - Every CI job has `timeout-minutes`: 30 for proofs, 15 otherwise. The one exception is a job
   that calls a reusable workflow, where GitHub disallows it
@@ -246,6 +298,9 @@ Two honest caveats:
 - Publishing to npm? Bind trusted publishing by repository ID, re-bind after any rename or
   transfer, and never publish from `issue_comment` or `pull_request_target` workflows
   ([ADR-1014](../../../docs/adr/1014-npm-trusted-publishing-hygiene.md)).
+- Publishing to PyPI? Trusted publishing only, with no API token, from a GitHub environment
+  with a required reviewer. Build and publish are separate jobs, and attestations stay on
+  ([ADR-1033](../../../docs/adr/1033-pypi-trusted-publishing-from-a-protected-environment.md)).
 - Throwaway tooling installed *beside* the repo needs its own protection; the project's config
   does not reach it.
 - **An advisory exception has to be written once per scanner, and that is not duplication.**
@@ -256,6 +311,10 @@ Two honest caveats:
   the same ignore and the same reason in both, and make each file name the other so they are
   dropped together. This has been gotten wrong twice, and both times the reasoning was right
   and only the location was wrong.
+  **Python's pair is pip-audit and osv-scanner**
+  ([ADR-1032](../../../docs/adr/1032-python-advisories-are-checked-by-pip-audit-and-osv-scanner.md)): a
+  Python ignore is a `--ignore-vuln` line in `ci.yml`'s pip-audit step *and* an `osv-scanner.toml`
+  entry. `uv audit` exists but is experimental; it doesn't replace pip-audit until a stance review says so.
 - An ignore records **why no patched version is usable**, never a quarantine wait or a
   severity opinion, and names the condition that retires it.
 - **Fixing an advisory doesn't mean skipping the age gate**
