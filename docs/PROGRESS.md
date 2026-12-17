@@ -4,6 +4,8 @@ _Last updated: 2026-12-16_
 
 ## Status / next
 
+**Standards:** last compliance review 2026-12-16: compliant on the Python adoption branch; 1 gap, it isn't merged yet ([note](compliance/2026-12-16.md))
+
 **Status (2026-12-16): public on GitHub, and a template repo.** Steps 1 to 6 are done. Step 7
 has started: the first topic repo, [research-flexibility](https://github.com/randallard/research-flexibility),
 is set up and public, with its site on Pages. There's still no home copy: `gr create` couldn't
@@ -23,6 +25,13 @@ fixture, so **every commit id changed**. Journal `2026-12-16-1` maps old ids to 
   (on another computer); `init-topic` writes a research section atop `CLAUDE.md`.
 
 65 tests pass. axe finds no violations.
+
+**2026-12-16 (later): adopting the template's Python standard (ADRs 1026–1035)** on branch
+`adopt-python-standards-1026-1035`. ADR-0022 supersedes 0002 and 0003; ADR-0023 says yes to the
+`Any` registry, switched on in a follow-up PR (64 `reportAny` today, nearly all parsed API JSON);
+ADR-0024: no Rust core. Python 3.14 → 3.15, `no-build`, `required-version`, the two basedpyright
+settings, pip-audit and the `python supply chain` job. All gates pass locally on 3.15.2 (65
+tests), and the site builds. See journal `2026-12-16-2`. **Then:** the `Any` registry PR.
 
 **Next:** step 7 continues in research-flexibility. Its first session is at Define, waiting
 on Ryan's answers. Ryan is testing the flow from a fresh computer: walkthrough section 6, then
@@ -46,11 +55,15 @@ A repo holds:
 - a static MkDocs Material site on GitHub Pages
   ([ADR-0004](adr/0004-research-is-files-in-git-and-sites-are-static-mkdocs-on-github-pages.md)).
 
-- **Rigor tier:** provable-lite, in its Python form
-  ([ADR-0002](adr/0002-provable-lite-in-python-pure-core-hypothesis-strict-types.md)).
+- **Rigor tier:** provable-lite, in its Python form, now the template's standard
+  ([ADR-0022](adr/0022-the-inherited-python-standard-replaces-this-projects-own.md),
+  [ADR-1034](adr/1034-provable-lite-has-a-python-form.md)). Python 3.15; basedpyright strict, ruff
+  (ADR-1027). The `Any` registry is adopted, to be switched on in a follow-up
+  ([ADR-0023](adr/0023-the-any-registry-is-adopted-and-turned-on-in-a-follow-up.md)). No Rust core
+  ([ADR-0024](adr/0024-no-rust-core.md)).
 - **Storage:** files in git. Pull requests are the write path (ADR-0004).
-- **Supply chain:** locked, with a one-day cooldown
-  ([ADR-0003](adr/0003-python-dependencies-wait-one-day-and-are-locked.md)).
+- **Supply chain:** `uv sync --locked`, a one-day cooldown, wheels only, pip-audit beside OSV
+  (ADR-1030 to ADR-1032).
 - **Licences:** code MIT OR Apache-2.0, prose CC BY 4.0
   ([ADR-0006](adr/0006-code-is-mit-or-apache-and-research-content-is-cc-by-4.md)).
 - **Accessibility:** axe on the built pages

@@ -92,8 +92,8 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 |-----|-------|--------|
 | [0000](0000-record-architecture-decisions.md) | Record architecture decisions (use ADRs) | Accepted |
 | [0001](0001-the-search-scripts-are-python-run-with-uv.md) | The search scripts are Python, run with uv | Accepted |
-| [0002](0002-provable-lite-in-python-pure-core-hypothesis-strict-types.md) | Rigor tier: provable-lite, in its Python form | Accepted |
-| [0003](0003-python-dependencies-wait-one-day-and-are-locked.md) | Python dependencies are locked, and new versions wait one day | Accepted |
+| [0002](0002-provable-lite-in-python-pure-core-hypothesis-strict-types.md) | Rigor tier: provable-lite, in its Python form | Superseded by [ADR-0022](0022-the-inherited-python-standard-replaces-this-projects-own.md) |
+| [0003](0003-python-dependencies-wait-one-day-and-are-locked.md) | Python dependencies are locked, and new versions wait one day | Superseded by [ADR-0022](0022-the-inherited-python-standard-replaces-this-projects-own.md) |
 | [0004](0004-research-is-files-in-git-and-sites-are-static-mkdocs-on-github-pages.md) | Research is files in git, and each site is static MkDocs Material on GitHub Pages | Superseded by 0020 (engine only) |
 | [0005](0005-each-research-effort-is-its-own-repo-made-from-research-kit-as-a-template.md) | Each research effort is its own repo, made from research-kit as a GitHub template | Accepted |
 | [0006](0006-code-is-mit-or-apache-and-research-content-is-cc-by-4.md) | Code is MIT OR Apache-2.0, and research content is CC BY 4.0 | Accepted |
@@ -112,6 +112,9 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [0019](0019-the-walkthrough-lives-in-research-kit-and-cycle-in-links-to-it.md) | The walkthrough lives in research-kit, and cycle-in's quick start links to it | Accepted |
 | [0020](0020-sites-are-built-with-zensical-from-an-mkdocs-compatible-config.md) | Sites are built with Zensical, from an mkdocs.yml it shares with Material | Accepted |
 | [0021](0021-the-review-banner-shows-only-once-a-site-is-six-months-stale.md) | The review banner shows only once a site is six months stale | Accepted |
+| [0022](0022-the-inherited-python-standard-replaces-this-projects-own.md) | The template's Python standard replaces this project's own | Accepted |
+| [0023](0023-the-any-registry-is-adopted-and-turned-on-in-a-follow-up.md) | The `Any` registry is adopted, and turned on in a follow-up change | Accepted |
+| [0024](0024-no-rust-core.md) | No Rust core | Accepted |
 
 ### Inherited standards (from the template; don't edit here)
 
@@ -143,3 +146,13 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [1023](1023-routine-renovate-updates-merge-themselves.md) | Routine Renovate updates merge themselves once CI passes; majors stay manual | Accepted |
 | [1024](1024-the-template-ships-an-explicit-deny-toml.md) | The template ships an explicit `deny.toml`, and unmaintained crates are checked across the whole graph | Accepted |
 | [1025](1025-security-fixes-wait-out-the-age-gate-by-default.md) | A security fix waits out the one-day age gate unless we're exposed and it's urgent | Accepted |
+| [1026](1026-python-is-a-supported-language-run-through-uv.md) | Python is a supported language, always run through uv | Accepted |
+| [1027](1027-python-strictness-bar-basedpyright-strict-and-ruff.md) | The Python strictness bar is basedpyright strict, ruff and ruff format, with no warnings | Accepted |
+| [1028](1028-python-strictness-extras-offered-at-project-start.md) | Python's strictness extras are offered at every project start | Accepted |
+| [1029](1029-python-line-requires-python-and-python-version-move-together.md) | CI, `.python-version` and the `requires-python` floor share the newest stable Python line | Accepted |
+| [1030](1030-uv-installs-locked-and-new-releases-wait-one-day.md) | uv installs are locked in CI, and new releases wait one day, set explicitly in `pyproject.toml` | Accepted |
+| [1031](1031-source-builds-are-the-python-attack-surface.md) | Source builds are Python's install-script surface, so uv installs wheels only | Accepted |
+| [1032](1032-python-advisories-are-checked-by-pip-audit-and-osv-scanner.md) | Python advisories are checked by pip-audit and OSV-Scanner, and every ignore is written in both | Accepted |
+| [1033](1033-pypi-trusted-publishing-from-a-protected-environment.md) | Publishing to PyPI uses trusted publishing from a protected environment, never a token | Accepted |
+| [1034](1034-provable-lite-has-a-python-form.md) | provable-lite has a Python form, and symbolic search strengthens rung 3 without reaching rung 4 | Accepted |
+| [1035](1035-python-logic-beyond-provable-lite-moves-to-a-rust-core.md) | Python logic that needs more than provable-lite moves into a Rust core | Accepted |

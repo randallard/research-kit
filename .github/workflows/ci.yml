@@ -50,7 +50,7 @@ jobs:
           rust=false; ts=false; python=false; api=false
           [ -f Cargo.toml ] && rust=true
           [ -f package.json ] && ts=true
-          [ -f pyproject.toml ] && python=true # research-kit, ADR-0001
+          [ -f pyproject.toml ] && python=true # ADR-1026
           site=false
           [ -f pyproject.toml ] && [ -f mkdocs.yml ] && site=true # a research site (ADR-0020)
           # ADR-1019: an OpenAPI document at the top level or directly in openapi/.
@@ -183,9 +183,11 @@ jobs:
           --onlyAllow "MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;0BSD;CC0-1.0;Python-2.0;PSF-2.0;BlueOak-1.0.0;MPL-2.0;CC-BY-3.0"
           --excludePrivatePackages
 
-  # ── Python (research-kit: ADR-0001, ADR-0002, ADR-0003) ─────────────────────
-  # provable-lite in Python: ruff, basedpyright strict, pytest with Hypothesis. Installs are
-  # locked (`uv sync --locked`); uv.lock records the one-day cooldown (exclude-newer-span P1D).
+  # ── Python (ADR-1026 to ADR-1035; this project: ADR-0001, ADR-0022) ──────────
+  # provable-lite in Python (ADR-1034): ruff, ruff format and basedpyright strict, all blocking
+  # (ADR-1027), then pytest with Hypothesis, whose built-in `ci` profile loads under CI=true.
+  # Installs are locked (`uv sync --locked`, ADR-1030); uv.lock records the one-day cooldown
+  # (exclude-newer-span P1D). `no-build` in pyproject.toml refuses source builds (ADR-1031).
   python-gates:
     name: python fast gates
     needs: detect
@@ -208,6 +210,30 @@ jobs:
         run: uv run basedpyright
       - name: test (examples, properties, recorded responses; never the live APIs)
         run: uv run pytest
+
+  python-supply-chain:
+    name: python supply chain
+    needs: detect
+    if: needs.detect.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15 # ADR-1005
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.12"
+      - run: uv sync --locked
+      # ADR-1032: the second scanner beside osv-scan. pip-audit is in the dev group, so uv.lock
+      # pins it. It audits the hashed export of every group without resolving again. An ignore
+      # goes here as `--ignore-vuln <ID>` AND in osv-scanner.toml, same reason in both, each
+      # naming the other.
+      - name: known-vulnerability audit (pip-audit)
+        run: |
+          set -euo pipefail
+          uv export --locked --format requirements.txt --no-emit-project --all-groups -o "$RUNNER_TEMP/requirements.txt"
+          uv run pip-audit --disable-pip --require-hashes --progress-spinner off -r "$RUNNER_TEMP/requirements.txt"
 
   # The research site (ADR-0011, ADR-0020): built strictly by Zensical, then checked for what a
   # reader trusts, including every DOI against Crossref. research.json is generated, never
