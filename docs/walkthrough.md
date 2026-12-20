@@ -23,7 +23,7 @@ Three projects work together. You can use any one of them alone.
 
 | | What it is | Where you start |
 |---|---|---|
-| **[cycle-in](https://github.com/randallard/cycle-in)** | An app for what to practise or revisit now: skills, efforts and their tasks. It runs in your browser and keeps your data there. | [Use it](https://randallard.github.io/cycle-in/): its QuickStart, then **What next?** |
+| **[cycle-in](https://github.com/rk-cycle-in/cycle-in)** | An app for what to practise or revisit now: skills, efforts and their tasks. It runs in your browser and keeps your data there. | [Use it](https://rk-cycle-in.github.io/cycle-in/): its QuickStart, then **What next?** |
 | **[cycle-in-site](https://github.com/randallard/cycle-in-site)** | A template for your own public site of posts, on GitHub Pages. | cycle-in's **What next? → Start your public site**, or "Use this template" |
 | **research-kit** (here) | A template for researching one topic well and publishing it as a site of findings, sources and decisions. | This walkthrough |
 
