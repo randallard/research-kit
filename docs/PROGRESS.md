@@ -4,22 +4,31 @@ _Last updated: 2026-12-23_
 
 ## Status / next
 
-**Standards:** last compliance review 2026-12-16: compliant on the Python adoption branch; 1 gap, it isn't merged yet ([note](compliance/2026-12-16.md))
+**Standards:** last compliance review 2026-12-16: compliant on the Python adoption branch; its 1 gap, that it wasn't merged, is closed (#1) ([note](compliance/2026-12-16.md))
 
 **2026-12-23: the site and the start, looked at as a visitor and a newcomer** (Ryan asked for a
-design review of the whole flow), on branch `design-site-and-start`, passed by Ryan, in its PR. The
+design review of the whole flow), merged (#5). The
 first page leads with the question, then the answer or the step reached
 ([ADR-0025](adr/0025-the-first-page-shows-the-answer-or-the-step-it-has-reached.md)).
 The walkthrough and the skill start from the question, and leave keys to the first search. See
 [journal](journal/2026-12-23-1-the-question-comes-first.md). cycle-in's *Research an
-effort* quick start (step 8) is built too, in its own PR. **research-flexibility keeps its old look**
+effort* quick start (step 8) is live too (rk-cycle-in/cycle-in#180). **research-flexibility keeps its old look**
 (Ryan, 2026-12-23: leave it for now): bring it up to this when its research is picked up again. It's
-at step 1, waiting on Ryan's four answers.
+at step 1, waiting on Ryan's four answers. This repo doesn't allow auto-merge, so its PRs are merged
+by hand once CI passes.
+
+**Next:**
+1. Flexibility, when Ryan picks it up: his four answers, then its look and code brought up to this
+   (what that takes is at the end of the 2026-12-23 journal).
+2. The `Any` registry PR (ADR-0023).
+3. Step 9: cycle-in reads `research.json`, once a research effort reaches a decision. It has the new
+   `step` field.
+4. A home copy of this repo and research-flexibility, with `gr create` from another machine.
+5. How topic repos take kit updates (kit lesson 3, below).
 
 **Status (2026-12-16): public on GitHub, and a template repo.** Steps 1 to 6 are done. Step 7
 has started: the first topic repo, [research-flexibility](https://github.com/randallard/research-flexibility),
-is set up and public, with its site on Pages. There's still no home copy: `gr create` couldn't
-reach the home server (try `gr create` again).
+is set up and public, with its site on Pages. There's still no home copy (Next, above).
 
 Before going public, history was rewritten to remove a copyrighted abstract from one old test
 fixture, so **every commit id changed**. Journal `2026-12-16-1` maps old ids to new.
@@ -34,7 +43,7 @@ fixture, so **every commit id changed**. Journal `2026-12-16-1` maps old ids to 
   and the walkthrough; walkthrough sections 0 (how the three projects fit), 5 (publish) and 6
   (on another computer); `init-topic` writes a research section atop `CLAUDE.md`.
 
-65 tests pass. axe finds no violations.
+65 tests passed then; 72 do on 2026-12-23. axe finds no violations.
 
 **2026-12-16 (later): adopting the template's Python standard (ADRs 1026–1035)** on branch
 `adopt-python-standards-1026-1035`. ADR-0022 supersedes 0002 and 0003; ADR-0023 says yes to the
@@ -143,14 +152,15 @@ The plan comes from `work/kiss-ai` (journal 2026-12-15).
      Action commits the flag"; building it showed a bot commit wouldn't rebuild the site, so
      ADR-0021 records the change;
    - `CONTRIBUTING.md` and a PR template.
-7. **The first project, by the skill.** The candidates:
+7. **The first project, by the skill: running,** in research-flexibility ("more physically
+   flexible"). The candidates were:
    - "a way to do good research and compile it in a public, useful, easy-to-read website";
    - "more physically flexible" (evidence);
    - "an automated drone to survey my property" (build).
 
-   The order is not decided.
-8. **The walkthrough**, in research-kit's docs. cycle-in gets a thin "Research this effort" quick
-   start that links to it (ADR-0019, Accepted).
+   The order of the other two is not decided.
+8. ~~**The walkthrough**, in research-kit's docs, and cycle-in's quick start that links to it~~
+   (ADR-0019). Done 2026-12-23: it starts from the question, and cycle-in has *Research an effort*.
 9. **The ties:** cycle-in reads `research.json`, and cycle-in-site posts link both ways.
 
 ## Open questions
