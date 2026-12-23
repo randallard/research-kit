@@ -24,7 +24,7 @@ recommendations that high-quality guidelines agree on, and found eleven made con
 
 ## What it supports
 
-- The finding on the [summary page](../index.md#findings) that guidelines agree on a core set of
+- The finding on the [first page](../index.md#findings) that guidelines agree on a core set of
   recommendations.
 
 ## Limits

@@ -1,4 +1,4 @@
-{#- The review banner (ADR-0021) and the source facts box. Reads only config.extra and
+{#- The review banner (ADR-0021), the steps on the first page (ADR-0025) and the source facts. Reads only config.extra and
     page front matter: Zensical's MiniJinja templates can't call Python (ADR-0020). -#}
 {% extends "base.html" %}
 
@@ -21,22 +21,60 @@
   {%- endif -%}
 {% endblock %}
 
+{#- "2026-12-15" as "15 December 2026". -#}
+{% macro day(d) %}
+  {%- set t = d | string -%}
+  {%- set months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] -%}
+  {{ t[8:10] | int }} {{ months[(t[5:7] | int) - 1] }} {{ t[0:4] }}
+{%- endmacro %}
+
+{#- A value starting with a capital, the rest as written. -#}
+{% macro start(v) %}{% set t = v | string %}{{ t[0:1] | upper }}{{ t[1:] }}{% endmacro %}
+
+{#- What goes straight under the page's title: a source's facts, or how far the research has got. -#}
 {% block content %}
+  {%- set r = config.extra.research -%}
+  {#- Not page.is_homepage: Zensical doesn't set it, and the page would silently lose its steps. -#}
+  {%- set first_page = page.canonical_url == config.site_url -%}
+  {%- set under_title -%}
   {%- if page.meta and page.meta.source -%}
     {%- set s = page.meta.source -%}
-    <aside class="admonition info" aria-label="About this source">
-      <p class="admonition-title">About this source</p>
+    {%- if s.retraction != "none found" -%}
+      <p class="flagged"><strong>{{ s.retraction | capitalize }}.</strong>
+        {%- if s.retraction == "retracted" %} Its publisher withdrew it, so its findings can't be relied on. It stays listed so what rested on it can be traced.
+        {%- elif s.retraction == "corrected" %} The paper was changed after it came out. Read the corrected version.
+        {%- else %} Its publisher has raised doubts about it that aren't settled.{% endif -%}
+      </p>
+    {%- endif -%}
+    <aside class="facts" aria-label="About this source">
+      <p><a href="{{ s.link }}">Read it where it's published</a></p>
       <dl>
-        <dt>Link</dt><dd><a href="{{ s.link }}">{{ s.link }}</a></dd>
-        <dt>Authors</dt><dd>{{ s.authors }} ({{ s.year }}), {{ s.venue }}</dd>
-        <dt>Kind and design</dt><dd>{{ s.kind }}, {{ s.design }}</dd>
-        <dt>Rating</dt><dd>{{ s.rating }}</dd>
-        <dt>Retraction</dt><dd>{{ s.retraction }}</dd>
-        <dt>Funding</dt><dd>{{ s.funding }}</dd>
-        <dt>Conflicts</dt><dd>{{ s.conflicts }}</dd>
-        <dt>Checked</dt><dd>{{ s.checked }}</dd>
+        {%- if s.authors -%}<dt>Who</dt><dd>{{ s.authors }}</dd>{%- endif -%}
+        {%- if s.venue -%}<dt>Published</dt><dd>{{ s.venue }}{% if s.year %}, {{ s.year }}{% endif %}</dd>{%- endif -%}
+        <dt>What kind</dt><dd>{{ start(s.design) }}, {{ s.kind }}</dd>
+        <dt>How good</dt><dd>{{ start(s.rating) }}</dd>
+        <dt>Withdrawn?</dt><dd>{% if s.retraction == "none found" %}No notice found{% else %}{{ start(s.retraction) }}{% endif %}, checked {{ day(s.checked) }}</dd>
+        <dt>Paid for by</dt><dd>{{ start(s.funding) }}</dd>
+        <dt>Conflicts</dt><dd>{{ start(s.conflicts) }}</dd>
       </dl>
     </aside>
+  {%- elif first_page and r and r.step and r.step != "answered" -%}
+    {%- set steps = [["define", "Say what the question means"], ["research", "Find the best evidence"], ["verify", "Check each source, and correct what's wrong"], ["decide", "Decide what to do"]] -%}
+    <section class="answer" aria-labelledby="no-answer-yet">
+      <h2 id="no-answer-yet">No answer yet</h2>
+      <p>This is being worked out in the open. {{ r.next }}</p>
+      <ol class="steps">
+        {%- for s in steps -%}
+          <li{% if s[0] == r.step %} aria-current="step"{% endif %}>{{ s[1] }}</li>
+        {%- endfor -%}
+      </ol>
+    </section>
   {%- endif -%}
-  {{ super() }}
+  {%- endset -%}
+  {%- set body = super() | replace("</h1>", "</h1>" ~ under_title) -%}
+  {%- if first_page and r and r.step == "answered" -%}
+    {%- set reviewed = '<p class="reviewed">Last reviewed ' ~ day(r.last_reviewed) ~ '.</p>' -%}
+    {%- set body = body | replace('<h2 id="findings">', reviewed ~ '<h2 id="findings">') -%}
+  {%- endif -%}
+  {{ body | safe }}
 {% endblock %}

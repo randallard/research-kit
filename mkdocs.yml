@@ -29,6 +29,7 @@ theme:
 
 extra_css:
   - stylesheets/a11y.css
+  - stylesheets/site.css
 
 markdown_extensions:
   - abbr
@@ -45,18 +46,22 @@ markdown_extensions:
       check_paths: true
 
 nav:
-  - Summary: index.md
-  - Definition: definition.md
+  - Answer: index.md
+  - What to do: decisions/index.md
   - Sources: sources/index.md
-  - Decisions: decisions/index.md
-  - Looking ahead: ahead.md
-  - Glossary: glossary.md
+  - What the question means: definition.md
+  - Still open: ahead.md
+  - Terms: glossary.md
 
 # What the research is, for the banner, research.json and `research-kit check`.
 extra:
   research:
     kind: evidence # evidence | build (ADR-0012); build efforts also need sector.md and security.md
     question: "Replace with the question, in the person's own words."
+    # Where the research has got to (ADR-0025): define | research | verify | decide | answered.
+    # Until it's answered, the first page shows the steps and `next`; then it needs a Short answer.
+    step: answered
+    next: "" # what's being worked on now, in one plain sentence; "" once it's answered
     last_reviewed: "2026-12-15" # quoted: Zensical rejects a YAML date here; set at each review; the six-month reminder counts from here
     review_banner: true # show "last reviewed" and the invitation to contribute once the site is stale (ADR-0021)
     stale: false # leave false: CI sets it at build time (`research-kit review stamp`), six months after last_reviewed

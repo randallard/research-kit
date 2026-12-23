@@ -1,33 +1,31 @@
-# Example topic
+# What helps with muscle and joint pain?
 
-!!! note "This is the skeleton"
-    research-kit's template. A new research repo replaces this example with its own research,
-    worked through with the research partner. The one source here is real; it shows the
-    format.
+!!! note "This is the example"
+    research-kit's template. A new research repo replaces this with its own question. The one
+    source here is real; it shows the format.
 
-## The question
-
-Replace with the question, in the person's own words. The [definition](definition.md) says what
-it means precisely, and changes as the research does.
+<div class="answer" markdown>
 
 ## Short answer
 
-One or two sentences, with how sure we are. Say it plainly when the evidence is thin or mixed.
+High-quality guidelines agree on eleven recommendations, so start with those.
+
+Moderately sure. It rests on one review of guidelines, which hasn't been rated yet.
+
+</div>
 
 ## Findings
-
-Every finding cites at least one source page. The build fails if one doesn't (ADR-0011).
 
 - Clinical practice guidelines for musculoskeletal pain agree on a core set of recommendations:
   a systematic review of high-quality guidelines found eleven made consistently
   ([Lin et al., 2020](sources/lin-2020-best-practice-msk-pain.md)).
 
-## Decisions
+## What to do about it
 
-What was decided, and the evidence behind each: see [Decisions](decisions/index.md).
+- [Follow the guideline consensus first](decisions/0001-follow-the-guideline-consensus-first.md),
+  before anything more specific.
 
-## How this was researched
+## About this research
 
-Sources were found with research-kit's search scripts and checked one by one: that each one
-exists, whether it has been retracted, and who paid for it. Peer-reviewed evidence comes
-first. Articles and videos are treated as claims to check, not as evidence.
+See [what the question means](definition.md) and [what's still open](ahead.md). Every source is
+checked before it's used: that it exists, whether it was withdrawn, and who paid for it.

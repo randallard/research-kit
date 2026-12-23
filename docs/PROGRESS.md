@@ -1,10 +1,20 @@
 # Progress & Status
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-23_
 
 ## Status / next
 
 **Standards:** last compliance review 2026-12-16: compliant on the Python adoption branch; 1 gap, it isn't merged yet ([note](compliance/2026-12-16.md))
+
+**2026-12-23: the site and the start, looked at as a visitor and a newcomer** (Ryan asked for a
+design review of the whole flow), on branch `design-site-and-start`, passed by Ryan, in its PR. The
+first page leads with the question, then the answer or the step reached
+([ADR-0025](adr/0025-the-first-page-shows-the-answer-or-the-step-it-has-reached.md)).
+The walkthrough and the skill start from the question, and leave keys to the first search. See
+[journal](journal/2026-12-23-1-the-question-comes-first.md). cycle-in's *Research an
+effort* quick start (step 8) is built too, in its own PR. **research-flexibility keeps its old look**
+(Ryan, 2026-12-23: leave it for now): bring it up to this when its research is picked up again. It's
+at step 1, waiting on Ryan's four answers.
 
 **Status (2026-12-16): public on GitHub, and a template repo.** Steps 1 to 6 are done. Step 7
 has started: the first topic repo, [research-flexibility](https://github.com/randallard/research-flexibility),

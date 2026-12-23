@@ -37,11 +37,40 @@ the person first:
 
 ```bash
 uv run research-kit init-topic --title "..." --question "..." --kind evidence --site-url https://...
-uv run research-kit config   # keys missing? walk them through research-kit's walkthrough, "Get your keys"
 uv run research-kit check
 ```
 
-Then record the **way in** in the ledger and begin with Define.
+Then record the **way in** in the ledger and begin with Define, in the same session. **Don't raise
+keys yet:** nothing needs them until the first search, and the person came with a question.
+
+## The first page
+
+`research/index.md` opens with the question as its title. What comes under it depends on
+`extra.research` in `mkdocs.yml`:
+
+- **`step`:** `define`, `research`, `verify` or `decide` while it's being worked out. The template
+  shows the four steps with that one marked. Change it whenever the work moves, back to `define`
+  too.
+- **`next`:** one plain sentence on what's being worked on now, for a visitor: "Next: what
+  'flexible' means here, and what for."
+
+When there's an answer the person agrees to, set `step: answered` and `next: ""`, and put this
+between the title and `## Findings`:
+
+```markdown
+<div class="answer" markdown>
+
+## Short answer
+
+The answer, in one or two sentences.
+
+How sure we are, and what it rests on.
+
+</div>
+```
+
+After the findings, **`## What to do about it`** lists the decisions, one line each with a link.
+`research-kit check` fails if the page has a short answer before `answered`, or none after.
 
 ## The ways in
 
@@ -67,7 +96,12 @@ conversation. Propose, explain why, and wait for a yes before writing anything t
 1. **Define.** Pin down what the question really means, and split it into checkable claims.
    Agreed text goes in `research/definition.md`. A later change adds a row to its Change history
    with what caused it, and lists anything resting on the old wording under "To re-check".
-2. **Research.** Search, strongest evidence first (rule 3):
+2. **Research.** Before the first search, run `uv run research-kit config`. If the OpenAlex key or
+   the contact email is missing, say what each is for and walk them through "Get your keys" in
+   research-kit's
+   [walkthrough](https://github.com/randallard/research-kit/blob/main/docs/walkthrough.md#4-get-your-keys).
+   Searches work without them, only with smaller allowances, so not now is fine. Then search,
+   strongest evidence first (rule 3):
    ```bash
    uv run research-kit search "terms" --limit 10 [--from-year 2015] [--json]
    ```
@@ -163,7 +197,8 @@ steps:
 
 ## Ending a session
 
-1. Run `uv run research-kit check`. Fix what it reports, or tell the person what's unfinished.
+1. Set `step` and `next` in `mkdocs.yml` to where the work now is, then run
+   `uv run research-kit check`. Fix what it reports, or tell the person what's unfinished.
 2. **Update the ledger:**
    - its **Now** section: the step, and what you're waiting on;
    - the working lists;

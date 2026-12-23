@@ -1,4 +1,4 @@
-# Definition
+# What the question means
 
 What this research means by its question, precisely. It changes as the research finds things
 out (ADR-0013). Each change says what caused it.

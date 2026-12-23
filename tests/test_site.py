@@ -23,6 +23,8 @@ TODAY = date(2026, 12, 15)
 RESEARCH: dict[str, Json] = {
     "kind": "evidence",
     "question": "Does it work?",
+    "step": "answered",
+    "next": "",
     "last_reviewed": "2026-12-01",
     "review_banner": True,
     "stale": False,
@@ -50,7 +52,11 @@ def site(
     config: Mapping[str, Json] = CONFIG,
 ) -> list[str]:
     pages = [
-        Page("index.md", {}, f"# T\n\n## Findings\n\n{findings}\n\n## Decisions\n"),
+        Page(
+            "index.md",
+            {},
+            f"# T\n\n## Short answer\n\nYes.\n\n## Findings\n\n{findings}\n\n## Decisions\n",
+        ),
         Page("definition.md", {}, "# D"),
         Page("ahead.md", {}, "# A"),
         Page("glossary.md", {}, "# G"),
@@ -79,6 +85,16 @@ def test_a_finding_without_a_source_fails() -> None:
 
 def test_a_finding_continued_on_the_next_line_still_counts() -> None:
     assert site(findings="- It works, as a trial\n  showed ([A](sources/a.md)).") == []
+
+
+def test_the_first_page_never_says_two_things_at_once() -> None:
+    def at(step: str, now: str) -> Mapping[str, Json]:
+        return {"extra": {"research": {**RESEARCH, "step": step, "next": now}}}
+
+    assert any("has a Short answer" in p for p in site(config=at("verify", "Next: check them.")))
+    assert any("next is empty" in p for p in site(config=at("define", "")))
+    assert any("step must be one of" in p for p in site(config=at("done", "")))
+    assert any("there are no findings" in p for p in site(findings="None yet."))
 
 
 def test_every_missing_source_field_is_named() -> None:

@@ -1,4 +1,4 @@
-# Glossary
+# Terms
 
 Terms to remember. Each one also shows as a tooltip wherever it appears on the site.
 
