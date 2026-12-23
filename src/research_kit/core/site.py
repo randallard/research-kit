@@ -24,6 +24,8 @@ SOURCE_KINDS: Mapping[str, frozenset[str]] = {
         {"peer-reviewed", "standard", "regulation", "official-docs", "vendor", "community", "media"}
     ),
 }
+# ADR-0025: the steps a reader sees, in order, then "answered".
+STEPS = ("define", "research", "verify", "decide", "answered")
 RETRACTION_STATES = frozenset({"none found", "retracted", "expression of concern", "corrected"})
 DECISION_STATES = frozenset({"decided", "open", "superseded"})
 SOURCE_FIELDS = (
@@ -143,6 +145,11 @@ def check_settings(config: Mapping[str, Json], today: date) -> list[Problem]:
         problems.append(Problem(where, f"kind must be one of {sorted(EFFORT_KINDS)}"))
     if not _value(r.get("question")):
         problems.append(Problem(where, "question is empty"))
+    step = r.get("step")
+    if step not in STEPS:
+        problems.append(Problem(where, f"step must be one of {list(STEPS)}"))
+    elif step != "answered" and not _value(r.get("next")):
+        problems.append(Problem(where, "next is empty: say what's being worked on now"))
     reviewed = as_date(r.get("last_reviewed"))
     if reviewed is None:
         problems.append(Problem(where, "last_reviewed must be a date, YYYY-MM-DD"))
@@ -207,26 +214,54 @@ def check_source(page: Page, effort_kind: str, today: date) -> list[Problem]:
     return problems
 
 
-def check_findings(index: Page) -> list[Problem]:
-    """Every item in the summary's Findings list cites a source page."""
-    lines = index.body.splitlines()
+def section_lines(page: Page, heading: str) -> list[str] | None:
+    """The lines under a `## heading`, up to the next one, or None when the page hasn't got it."""
+    lines = page.body.splitlines()
     try:
-        start = next(i for i, line in enumerate(lines) if line.strip() == "## Findings")
+        start = next(i for i, line in enumerate(lines) if line.strip() == f"## {heading}")
     except StopIteration:
-        return [Problem(index.path, "no `## Findings` section")]
+        return None
     section: list[str] = []
     for line in lines[start + 1 :]:
         if line.startswith("## "):
             break
         section.append(line)
+    return section
+
+
+def list_items(section: Sequence[str]) -> list[list[str]]:
+    """The section's list items, each with the lines that continue it."""
     findings: list[list[str]] = []
     for line in section:
         if line.startswith(("- ", "* ")) or re.match(r"^\d+\. ", line):
             findings.append([line])
         elif findings and line.startswith("  "):
             findings[-1].append(line)
+    return findings
+
+
+def check_answer(index: Page, step: Json) -> list[Problem]:
+    """The first page never says two things at once (ADR-0025): a short answer, resting on at
+    least one finding, once it's answered, and none before."""
+    answer = section_lines(index, "Short answer")
+    if step != "answered":
+        if answer is None:
+            return []
+        return [Problem(index.path, f"has a Short answer, but step is {step!r}, not 'answered'")]
+    if answer is None or not any(line.strip() and "<" not in line for line in answer):
+        return [Problem(index.path, "step is 'answered', but there's no Short answer")]
+    if not list_items(section_lines(index, "Findings") or []):
+        return [Problem(index.path, "step is 'answered', but there are no findings")]
+    return []
+
+
+def check_findings(index: Page) -> list[Problem]:
+    """Every item in the summary's Findings list cites a source page."""
+    section = section_lines(index, "Findings")
+    if section is None:
+        return [Problem(index.path, "no `## Findings` section")]
     problems: list[Problem] = []
-    for item in findings:
+    for item in list_items(section):
         finding = Page(index.path, {}, "\n".join(item))
         if not cites_a_source(finding):
             first = item[0].strip()[:60]
@@ -268,6 +303,7 @@ def check_site(config: Mapping[str, Json], pages: Sequence[Page], today: date) -
             problems += check_decision(page)
         elif page.path == "index.md":
             problems += check_findings(page)
+            problems += check_answer(page, research_settings(config).get("step"))
 
     for page in pages:
         # The sources list and the page itself don't count as citing it.
@@ -324,6 +360,7 @@ def research_json(config: Mapping[str, Json], pages: Sequence[Page]) -> dict[str
         "title": _value(config.get("site_name")),
         "kind": _value(r.get("kind")),
         "question": _value(r.get("question")),
+        "step": _value(r.get("step")),
         "last_reviewed": reviewed.isoformat() if reviewed else None,
         "related": [dict(obj(e)) for e in items(r.get("related"))],
         "used_for": [dict(obj(e)) for e in items(r.get("used_for"))],

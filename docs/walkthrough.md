@@ -2,47 +2,86 @@
 
 This is the walkthrough for researching a topic and publishing it as a site
 ([ADR-0019](adr/0019-the-walkthrough-lives-in-research-kit-and-cycle-in-links-to-it.md)). It
-grows as the tools do. Only the sections marked ready describe something that works today.
+starts with your question, and asks for each other thing when you get to it.
 
 > **New and still being verified.** These steps are being tried end to end right now, with the
 > first research site. If a step doesn't work as written, [open an issue](https://github.com/randallard/research-kit/issues):
 > issues and pull requests are welcome.
 
-0. [Where this fits](#0-where-this-fits): cycle-in, your public site, and research sites.
-1. [Get your keys](#1-get-your-keys): once per computer. **Ready.**
-2. [Start a research repo](#2-start-a-research-repo): once per topic. **Ready.**
+1. [What you need](#1-what-you-need): four things, once per computer.
+2. [Start with your question](#2-start-with-your-question): once per topic.
 3. [Work it through with the research partner](#3-work-it-through-with-the-research-partner).
-   **Ready, first version.**
-4. [Keep it current](#4-keep-it-current-the-six-month-review): the six-month review. **Ready.**
-5. [Publish it](#5-publish-it): turn on GitHub Pages. **Ready.**
-6. [On another computer](#6-on-another-computer): pick up where you left off. **Ready.**
+4. [Get your keys](#4-get-your-keys), at the first search: once per computer.
+5. [Publish it](#5-publish-it): turn on GitHub Pages.
+6. [On another computer](#6-on-another-computer): pick up where you left off.
+7. [Keep it current](#7-keep-it-current-the-six-month-review): the six-month review.
+8. [Where this fits](#8-where-this-fits): cycle-in, your public site, and research sites.
 
-## 0. Where this fits
+## 1. What you need
 
-Three projects work together. You can use any one of them alone.
+This works in a terminal on a computer, not on a phone. The site it makes reads well on both.
 
-| | What it is | Where you start |
-|---|---|---|
-| **[cycle-in](https://github.com/rk-cycle-in/cycle-in)** | An app for what to practise or revisit now: skills, efforts and their tasks. It runs in your browser and keeps your data there. | [Use it](https://rk-cycle-in.github.io/cycle-in/): its QuickStart, then **What next?** |
-| **[cycle-in-site](https://github.com/rk-cycle-in/cycle-in-site)** | A template for your own public site of posts, on GitHub Pages. | cycle-in's **What next? → Start your public site**, or "Use this template" |
-| **research-kit** (here) | A template for researching one topic well and publishing it as a site of findings, sources and decisions. | This walkthrough |
+- a free [GitHub account](https://github.com/signup), where your research and its site live;
+- the [GitHub CLI](https://cli.github.com/), signed in: run `gh auth login` once;
+- [uv](https://docs.astral.sh/uv/getting-started/installation/), which runs the search scripts;
+- [Claude Code](https://code.claude.com/docs/en/overview), which runs the research partner.
 
-A typical path for a newcomer:
-1. **In cycle-in,** take the QuickStart, then **What next? → Start an effort**, for example
-   "get more flexible".
-2. **Research the effort** here: sections 1 to 5 below. The research ends in decisions, and each
-   decision proposes skills and tasks.
-3. **Back in cycle-in,** add those skills and tasks under the effort, and practise them. (Later,
-   cycle-in will read them from the research site's `research.json` itself.)
-4. **On your public site,** post about it and link to the research site. In the research site's
-   `mkdocs.yml`, list the post under `used_for`, so readers can go both ways.
+## 2. Start with your question
 
-## 1. Get your keys
+Each topic gets its own repo, made from research-kit. Put a word or two for yours in place of
+`<topic>`:
 
-The search scripts ask public scholarly indexes for papers. Each key below is free and
-optional: without one, the scripts still run, but with smaller allowances. **You only do this
-once.** The keys go in one file on your computer, and every research repo you make uses that
-file.
+```bash
+gh repo create research-<topic> --template randallard/research-kit --public --clone
+cd research-<topic>
+uv sync
+claude
+```
+
+**The repo is public from the start:** your question, your notes as you go (`docs/PROGRESS.md`) and
+the site's files. If it's too personal for that, put `--private` in place of `--public`. Publishing
+the site on a free account means making the repo public then.
+
+Then say what you want to find out, in your own words. Any of these is a fine start:
+- an intention: "I think I should get more physically flexible";
+- a claim you met: "I saw this video and it says X";
+- curiosity: "I wonder about Y";
+- something to build: "I want an automated drone to survey my property".
+
+The research partner sets the repo up around your question, and asks what you mean by it.
+Underneath, it runs `research-kit init-topic`, which:
+- puts your question at the top of the site, with the steps under it and the first one marked;
+- sets the kind of effort (evidence or build), the site address and the repo's address;
+- removes the example research and research-kit's own build history;
+- starts the ledger, `docs/PROGRESS.md`, which is where the research stands.
+
+The rules (`RULES.md`) and their reasons (`docs/adr/`) stay, because they apply to every topic.
+
+## 3. Work it through with the research partner
+
+The partner works it through with you, in four steps. The site's first page shows them, with the
+one you're on marked, until there's an answer:
+1. **Say what the question means:** what you really want to know, and what it's for.
+2. **Find the best evidence,** peer-reviewed first. [Keys](#4-get-your-keys) help from the
+   first search on.
+3. **Check each source, and correct what's wrong:** that it exists, whether it was withdrawn, and
+   who paid for it. You learn the terms as they come up.
+4. **Decide what to do,** and which skills and tasks follow.
+
+Any step can send you back to the first one: what you find changes what you're asking.
+
+Nothing goes on the site until you agree to it. At the end of each session it updates the
+ledger, so the next session picks up where you left off.
+
+Before you push, preview the site with `uv run zensical serve`, and check it with
+`uv run research-kit check`.
+
+## 4. Get your keys
+
+Leave this until the first search. The search scripts ask public scholarly indexes for papers, and
+each key below is free and optional: without one, the scripts still run, but with smaller
+allowances. **You only do this once.** The keys go in one file on your computer, and every
+research repo you make uses that file.
 
 Keys and your email never go in a repo
 ([ADR-0010](adr/0010-the-contact-email-for-scholarly-apis-is-a-local-uncommitted-setting.md)).
@@ -103,63 +142,6 @@ The first place that has a value wins:
 Revoke it where you got it, then make a new one and put it in the file. OpenAlex and NCBI both
 let you regenerate a key from the same settings page.
 
-## 2. Start a research repo
-
-Each topic gets its own repo, made from research-kit:
-
-```bash
-gh repo create research-<topic> --template randallard/research-kit --public --clone
-cd research-<topic>
-uv sync
-```
-
-Then open Claude Code in it and say what you want to research. The research partner sets the
-repo up with you. Underneath, it runs `research-kit init-topic`, which:
-- sets the title, the question, the kind of effort (evidence or build), the site address and
-  the repo's address;
-- replaces the example research with blank pages;
-- removes research-kit's own build history;
-- starts the ledger, `docs/PROGRESS.md`, which is where the research stands.
-
-The rules (`RULES.md`) and their reasons (`docs/adr/`) stay, because they apply to every topic.
-
-## 3. Work it through with the research partner
-
-Start a session and bring what you have. Any of these is a fine start:
-- an intention: "I think I should get more physically flexible";
-- a claim you met: "I saw this video and it says X";
-- curiosity: "I wonder about Y";
-- something to build: "I want an automated drone to survey my property".
-
-The partner works it through with you, a step at a time:
-- **define** what you really mean;
-- **research** it, peer-reviewed evidence first;
-- **verify** each source: it exists, it isn't retracted, and you can see who paid for it;
-- **correct** misconceptions;
-- **learn** the terms;
-- **decide**;
-- **propose** the skills and tasks that follow.
-
-Nothing goes on the site until you agree to it. At the end of each session it updates the
-ledger, so the next session picks up where you left off.
-
-Before you push, preview the site with `uv run zensical serve`, and check it with
-`uv run research-kit check`.
-
-## 4. Keep it current: the six-month review
-
-Research goes stale. Six months after the last review:
-- **an issue opens** on the repo with the review checklist;
-- **the site shows a banner** saying when it was last reviewed, inviting readers to contribute.
-
-Do the review with the research partner ("let's do the six-month review"), or by hand from the
-issue. When it's done, run `uv run research-kit review done` and commit. The issue closes
-itself, and the banner comes down with the next build. `uv run research-kit review status` says
-when the next one is due.
-
-Readers can help in between: `CONTRIBUTING.md` tells them how to send newer evidence or a
-correction as an issue or a pull request.
-
 ## 5. Publish it
 
 The site deploys from CI whenever you push to `main`, once you turn it on. GitHub Pages on a free
@@ -188,9 +170,43 @@ Everything you need is in the repo, except your keys:
 gh repo clone <you>/research-<topic>
 cd research-<topic>
 uv sync
-uv run research-kit config    # which keys this computer has; see section 1 for any missing
+uv run research-kit config    # which keys this computer has; see section 4 for any missing
 ```
 
 Then open Claude Code and say "let's carry on". The research partner reads the ledger,
 `docs/PROGRESS.md`, and picks up where the last session left off. Commit and push at the end of
 each session, so the other computer has it.
+
+## 7. Keep it current: the six-month review
+
+Research goes stale. Six months after the last review:
+- **an issue opens** on the repo with the review checklist;
+- **the site shows a banner** saying when it was last reviewed, inviting readers to contribute.
+
+Do the review with the research partner ("let's do the six-month review"), or by hand from the
+issue. When it's done, run `uv run research-kit review done` and commit. The issue closes
+itself, and the banner comes down with the next build. `uv run research-kit review status` says
+when the next one is due.
+
+Readers can help in between: `CONTRIBUTING.md` tells them how to send newer evidence or a
+correction as an issue or a pull request.
+
+## 8. Where this fits
+
+Three projects work together. You can use any one of them alone.
+
+| | What it is | Where you start |
+|---|---|---|
+| **[cycle-in](https://github.com/rk-cycle-in/cycle-in)** | An app for what to practise or revisit now: skills, efforts and their tasks. It runs in your browser and keeps your data there. | [Use it](https://rk-cycle-in.github.io/cycle-in/): its QuickStart, then **What next?** |
+| **[cycle-in-site](https://github.com/rk-cycle-in/cycle-in-site)** | A template for your own public site of posts, on GitHub Pages. | cycle-in's **What next? → Start your public site**, or "Use this template" |
+| **research-kit** (here) | A template for researching one topic well and publishing it as a site of findings, sources and decisions. | This walkthrough |
+
+A typical path for a newcomer:
+1. **In cycle-in,** take the QuickStart, then **What next? → Start an effort**, for example
+   "get more flexible".
+2. **Research the effort** here: sections 1 to 5 above. The research ends in decisions, and each
+   decision proposes skills and tasks.
+3. **Back in cycle-in,** add those skills and tasks under the effort, and practise them. (Later,
+   cycle-in will read them from the research site's `research.json` itself.)
+4. **On your public site,** post about it and link to the research site. In the research site's
+   `mkdocs.yml`, list the post under `used_for`, so readers can go both ways.

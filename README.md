@@ -38,11 +38,11 @@ read. Each research effort gets its own site.
 - **Search scripts** (Python, run with `uv`). They query OpenAlex, PubMed and Crossref for
   papers, study designs, retractions and open-access copies. Semantic Scholar is planned.
 - **A site skeleton** (Zensical, from an `mkdocs.yml`; [ADR-0020](docs/adr/0020-sites-are-built-with-zensical-from-an-mkdocs-compatible-config.md)) with:
-  - an index that summarises everything;
+  - a first page with the question, then the answer or how far the research has got;
   - glossary hover tooltips;
   - a page per source;
   - decisions;
-  - a "looking ahead" page;
+  - a "still open" page;
   - a `research.json` of findings, which cycle-in reads;
   - a six-month review: once a site is stale, an issue opens with the checklist and a banner
     invites readers to contribute ([ADR-0021](docs/adr/0021-the-review-banner-shows-only-once-a-site-is-six-months-stale.md));
@@ -56,8 +56,10 @@ research-kit is a template repository:
 gh repo create research-<topic> --template randallard/research-kit
 ```
 
-Set your keys and contact email once per computer, never in a repo. See the
-[walkthrough](docs/walkthrough.md#1-get-your-keys) and [ADR-0010](docs/adr/0010-the-contact-email-for-scholarly-apis-is-a-local-uncommitted-setting.md).
+Then open Claude Code in it and say what you want to find out. The
+[walkthrough](docs/walkthrough.md) goes through it from there. Your keys and
+contact email can wait for the first search. They're set once per computer and never in a repo: see
+the [walkthrough](docs/walkthrough.md#4-get-your-keys) and [ADR-0010](docs/adr/0010-the-contact-email-for-scholarly-apis-is-a-local-uncommitted-setting.md).
 
 ## The search scripts
 
@@ -80,7 +82,7 @@ Add `--json` to `search` or `paper` for output a script or the skill can read.
 An index that fails or rate-limits is skipped with a message, and the others still answer.
 Without `OPENALEX_API_KEY`, OpenAlex shares a small daily budget with everyone on your network.
 Get your keys once and store them in `~/.config/research-kit/env`, as the
-[walkthrough](docs/walkthrough.md#1-get-your-keys) shows. `uv run research-kit config` checks
+[walkthrough](docs/walkthrough.md#4-get-your-keys) shows. `uv run research-kit config` checks
 them without printing them.
 
 ## The site

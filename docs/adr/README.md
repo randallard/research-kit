@@ -115,6 +115,7 @@ Copy [`TEMPLATE.md`](TEMPLATE.md).
 | [0022](0022-the-inherited-python-standard-replaces-this-projects-own.md) | The template's Python standard replaces this project's own | Accepted |
 | [0023](0023-the-any-registry-is-adopted-and-turned-on-in-a-follow-up.md) | The `Any` registry is adopted, and turned on in a follow-up change | Accepted |
 | [0024](0024-no-rust-core.md) | No Rust core | Accepted |
+| [0025](0025-the-first-page-shows-the-answer-or-the-step-it-has-reached.md) | The first page shows the answer, or the step the research has reached | Accepted |
 
 ### Inherited standards (from the template; don't edit here)
 

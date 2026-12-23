@@ -11,6 +11,7 @@ from datetime import date
 from research_kit.core.text import clean_text
 
 KINDS = ("evidence", "build")
+FIRST_STEP = "Next: say exactly what the question means, and what it's for."
 
 
 @dataclass(frozen=True)
@@ -83,6 +84,8 @@ def configure_mkdocs(text: str, t: Topic) -> str:
         ("site_url", t.site_url),
         ("kind", t.kind),
         ("question", _yaml_string(t.question)),
+        ("step", "define"),
+        ("next", _yaml_string(FIRST_STEP)),
         ("last_reviewed", f'"{t.started.isoformat()}"'),
         ("stale", "false"),
         ("repo", _yaml_string(repo_url(t))),
@@ -105,27 +108,18 @@ def pages(t: Topic) -> dict[str, str]:
         else ". CONTRIBUTING.md there says what to include"
     )
     blank = {
-        "index.md": f"""# {t.title}
-
-## The question
-
-{t.question.strip()}
-
-The [definition](definition.md) says what this means precisely, and changes as the research does.
-
-## Short answer
-
-Not yet: the research has just started.
+        "index.md": f"""# {t.question.strip()}
 
 ## Findings
 
-None yet. Each finding will cite at least one [source](sources/index.md).
+None yet. Each one will link to the [source](sources/index.md) it rests on.
 
-## Decisions
+## About this research
 
-None yet: see [Decisions](decisions/index.md).
+Every source is checked before it's used: that it exists, whether it was withdrawn, and who
+paid for it. Know a good one? [Suggest it](ahead.md#how-to-contribute).
 """,
-        "definition.md": f"""# Definition
+        "definition.md": f"""# What the question means
 
 What this research means by its question, precisely. It changes as the research finds things
 out, and each change says what caused it.
@@ -144,9 +138,7 @@ Not settled yet. The first step is working this out.
 
 Nothing yet.
 """,
-        "ahead.md": f"""# Looking ahead
-
-## What's still open
+        "ahead.md": f"""# Still open
 
 Everything, for now.
 
@@ -166,7 +158,7 @@ status, who paid for it, and the date it was checked.
 
 None yet.
 """,
-        "decisions/index.md": """# Decisions
+        "decisions/index.md": """# What to do
 
 Each decision has its own page, with the evidence it rests on and how sure we are.
 

@@ -1,6 +1,4 @@
-# Looking ahead
-
-## What's still open
+# Still open
 
 Questions this research didn't settle, and what new evidence would settle them.
 
