@@ -93,10 +93,20 @@ The file below lives outside every repo, so it can't be committed by accident.
 |---|---|---|---|
 | `OPENALEX_API_KEY` | OpenAlex, the main search index | A small daily allowance, shared with everyone on your network | Sign in at [openalex.org/settings/api](https://openalex.org/settings/api) and copy the key. Free, with $1 of use a day: plenty for research by hand. |
 | `RESEARCH_CONTACT_EMAIL` | Sent to Crossref and PubMed, so they can contact you rather than block you if something goes wrong | Works, but less politely | Your own email. No sign-up. |
-| `NCBI_API_KEY` | PubMed | 3 requests a second instead of 10. Rarely matters | In your NCBI account's settings, under API Key Management. |
+| `NCBI_API_KEY` | PubMed | 3 requests a second instead of 10. Rarely matters | Free. [The steps](#an-ncbi-key-if-you-want-one) are below. |
 
 Get the key yourself, in your browser. If a tool or an AI offers to request one for you by
 sending your email somewhere, decline: it's your account, and your address.
+
+### An NCBI key, if you want one
+
+NCBI runs PubMed. Skip this unless searches are being slowed down.
+
+1. [Sign up](https://account.ncbi.nlm.nih.gov/signup/) with an account you have already: Google, Microsoft, ORCID,
+   Login.gov or your university. New accounts sign in that way, with no separate NCBI password.
+2. Click your username at the top right of any NCBI page, then **Account settings**.
+3. Scroll down to **API Key Management** and click **Create an API Key**.
+4. Copy the key it shows. Each account has one key at a time.
 
 ### Store them once
 
